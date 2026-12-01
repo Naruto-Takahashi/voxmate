@@ -162,7 +162,7 @@ Place `VOXMATE.md` and `MEMORY.md` inside `VOXMATE_WORKDIR` (default: `./chat_wo
 | :--- | :--- | :--- |
 | `VOXMATE_BACKEND` | `agy` | AI backend (`agy` / `claude`) |
 | `VOXMATE_WORKDIR` | `./chat_workspace` | Agent working directory (`VOXMATE.md`, etc.) |
-| `AGY_MODEL` | `gemini-3.8-flash-low` | Initial model when using `agy` |
+| `AGY_MODEL` | `gemini-4-carbon-low` | Initial model when using `agy` |
 | `CLAUDE_MODEL` | `""` | Model override when using `claude` |
 | `VOICEVOX_URL` | `http://127.0.0.1:50021` | VOICEVOX Engine URL |
 | `VOICEVOX_SPEAKER` | `3` | Default speaker ID (`3`: Zundamon) |

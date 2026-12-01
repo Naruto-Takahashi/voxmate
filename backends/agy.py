@@ -25,7 +25,7 @@ class PersistentAgySession:
         self.proc: Optional[asyncio.subprocess.Process] = None
         self.conversation_id: Optional[str] = None
         self.turn_count: int = 0
-        self.model: str = os.environ.get("AGY_MODEL", "gemini-3.8-flash-low")
+        self.model: str = os.environ.get("AGY_MODEL", "gemini-4-carbon-low")
         self.active_speaker_id: int = default_speaker_id
         self._lock = asyncio.Lock()
 
@@ -41,8 +41,6 @@ class PersistentAgySession:
             "stream-json",
             "--disable-slash-commands",
             "--dangerously-skip-permissions",
-            "--effort",
-            "low",
         ]
         if self.model:
             cmd.extend(["--model", self.model])

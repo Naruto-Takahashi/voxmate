@@ -162,7 +162,7 @@ SWITCHBOT_SECRET="your_secret"
 | :--- | :--- | :--- |
 | `VOXMATE_BACKEND` | `agy` | AI バックエンド（`agy` / `claude`） |
 | `VOXMATE_WORKDIR` | `./chat_workspace` | エージェントの作業ディレクトリ（`VOXMATE.md` 等を配置） |
-| `AGY_MODEL` | `gemini-3.8-flash-low` | `agy` 利用時の初期モデル |
+| `AGY_MODEL` | `gemini-4-carbon-low` | `agy` 利用時の初期モデル |
 | `CLAUDE_MODEL` | `""` | `claude` 利用時のモデル指定 |
 | `VOICEVOX_URL` | `http://127.0.0.1:50021` | VOICEVOX Engine の URL |
 | `VOICEVOX_SPEAKER` | `3` | デフォルトキャラクター ID（`3`: ずんだもん） |

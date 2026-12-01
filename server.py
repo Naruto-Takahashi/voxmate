@@ -93,7 +93,7 @@ PRESET_SPEAKERS = [
 ]
 
 ALLOWED_MODELS = {
-    "gemini-3.8-flash-low": "高速 (Flash)",
+    "gemini-4-carbon-low": "高速 (Carbon)",
     "gemini-4-hydrogen-low": "標準 (Hydrogen)",
     "gemini-4-neon-low": "高精度 (Neon)",
 }
