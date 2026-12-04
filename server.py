@@ -267,27 +267,76 @@ def _timer_public_view(item: dict, now: Optional[float] = None) -> dict:
         "fire_at_iso": item["fire_at_iso"],
         "remaining_sec": max(0, int(round(item["fire_at"] - now))),
         "notify_discord": bool(item.get("notify_discord", False)),
+        "silent": bool(item.get("silent", False)),
+        "action": item.get("action"),
     }
+
+
+async def _execute_timer_action(action: dict) -> None:
+    if not isinstance(action, dict):
+        return
+    atype = str(action.get("type") or "").strip().lower()
+    if atype != "switchbot":
+        return
+    device = str(action.get("device") or "").strip()
+    command = str(action.get("command") or "").strip()
+    if not device or not command:
+        return
+    sb_bin = CHAT_WORKDIR / "scripts" / "sb"
+    if not sb_bin.exists():
+        sb_bin = BASE_DIR / "tools" / "sb"
+    if not sb_bin.exists():
+        print(f"[timer-action] sb script not found for {device} {command}", flush=True)
+        return
+    args = [str(sb_bin), "cmd", device, command]
+    if action.get("parameter"):
+        args.append(str(action["parameter"]))
+    if action.get("command_type"):
+        if not action.get("parameter"):
+            args.append("default")
+        args.append(str(action["command_type"]))
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            *args,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        out, err = await asyncio.wait_for(proc.communicate(), timeout=15.0)
+        if proc.returncode == 0:
+            print(f"[timer-action] SwitchBot ok: {device} {command} -> {out.decode('utf-8', 'replace').strip()}", flush=True)
+        else:
+            print(f"[timer-action] SwitchBot failed ({proc.returncode}): {err.decode('utf-8', 'replace').strip()}", flush=True)
+    except Exception as e:
+        print(f"[timer-action] SwitchBot error ({device} {command}): {e}", flush=True)
 
 
 async def _fire_timer_item(item: dict) -> None:
     label = (item.get("label") or "タイマー").strip()
     kind = item.get("kind", "alarm")
+    action = item.get("action")
+    silent = bool(item.get("silent", False))
+
+    if action:
+        await _execute_timer_action(action)
+
     if label in ("タイマー", ""):
         alert_text = "タイマーの時間です、マスター！"
+    elif action:
+        alert_text = f"{label}を実行しました、マスター。"
     else:
         alert_text = f"{label}の時間です、マスター！"
 
     shared_state["history"].append({"role": "ai", "text": alert_text})
     shared_state["history"] = shared_state["history"][-30:]
-    shared_state.setdefault("alerts", []).append({
-        "id": item["id"],
-        "label": label,
-        "kind": kind,
-        "text": alert_text,
-        "fired_at": time.time(),
-    })
-    shared_state["alerts"] = shared_state["alerts"][-10:]
+    if not silent:
+        shared_state.setdefault("alerts", []).append({
+            "id": item["id"],
+            "label": label,
+            "kind": kind,
+            "text": alert_text,
+            "fired_at": time.time(),
+        })
+        shared_state["alerts"] = shared_state["alerts"][-10:]
     shared_state["state_version"] += 1
     _save_shared_state()
 
@@ -787,6 +836,7 @@ async def get_state():
         "alerts": shared_state.get("alerts", []),
         "alarm_dismissed_at": float(shared_state.get("alarm_dismissed_at", 0.0)),
         "timers": [_timer_public_view(t, now) for t in sorted(active_timers, key=lambda x: x["fire_at"])],
+        "server_now": now,
         "state_version": shared_state["state_version"],
         "kws_enabled": _has_kws_model(),
     }
@@ -816,6 +866,7 @@ async def health():
         "alerts": shared_state.get("alerts", []),
         "alarm_dismissed_at": float(shared_state.get("alarm_dismissed_at", 0.0)),
         "timers": [_timer_public_view(t, now) for t in sorted(active_timers, key=lambda x: x["fire_at"])],
+        "server_now": now,
         "state_version": shared_state["state_version"],
         "speakers": PRESET_SPEAKERS,
         "models": [{"id": k, "label": v} for k, v in ALLOWED_MODELS.items()],
@@ -836,6 +887,8 @@ class TimerCreateRequest(BaseModel):
     label: str = "タイマー"
     kind: str = "alarm"
     notify_discord: bool = False
+    silent: Optional[bool] = None
+    action: Optional[dict] = None
 
 
 class TimerCancelRequest(BaseModel):
@@ -848,7 +901,8 @@ class TimerCancelRequest(BaseModel):
 async def list_timers():
     now = time.time()
     return {
-        "timers": [_timer_public_view(t, now) for t in sorted(active_timers, key=lambda x: x["fire_at"])]
+        "server_now": now,
+        "timers": [_timer_public_view(t, now) for t in sorted(active_timers, key=lambda x: x["fire_at"])],
     }
 
 
@@ -858,6 +912,7 @@ async def create_timer(req: TimerCreateRequest):
     local_tz = datetime.now().astimezone().tzinfo
     fire_dt = datetime.fromtimestamp(fire_at, tz=local_tz)
     kind = "reminder" if str(req.kind).strip().lower() == "reminder" else "alarm"
+    silent = bool(req.action) if req.silent is None else bool(req.silent)
     item = {
         "id": str(uuid.uuid4())[:8],
         "label": (req.label or "タイマー").strip() or "タイマー",
@@ -866,12 +921,15 @@ async def create_timer(req: TimerCreateRequest):
         "fire_at_iso": fire_dt.isoformat(timespec="seconds"),
         "created_at": time.time(),
         "notify_discord": bool(req.notify_discord),
+        "silent": silent,
+        "action": req.action,
     }
     active_timers.append(item)
     _save_timers()
     shared_state["state_version"] += 1
     _save_shared_state()
-    return {"ok": True, "timer": _timer_public_view(item)}
+    now = time.time()
+    return {"ok": True, "server_now": now, "timer": _timer_public_view(item, now)}
 
 
 @app.delete("/api/timers/{timer_id}")
@@ -1155,9 +1213,18 @@ async def _stream_reply_events(
         at: Optional[str] = None,
         label: str = "タイマー",
         kind: str = "alarm",
+        silent: Optional[bool] = None,
+        action: Optional[dict] = None,
     ) -> dict:
         res = await create_timer(
-            TimerCreateRequest(seconds=seconds, at=at, label=label, kind=kind)
+            TimerCreateRequest(
+                seconds=seconds,
+                at=at,
+                label=label,
+                kind=kind,
+                silent=silent,
+                action=action,
+            )
         )
         return res["timer"]
 

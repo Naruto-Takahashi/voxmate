@@ -50,6 +50,136 @@ def _try_clock(text: str, speaker_id: int) -> Optional[str]:
     return None
 
 
+def _format_duration(sec: int) -> str:
+    h_val, rem_s = divmod(sec, 3600)
+    m_val, s_val = divmod(rem_s, 60)
+    parts = []
+    if h_val:
+        parts.append(f"{h_val}時間")
+    if m_val:
+        parts.append(f"{m_val}分")
+    if s_val:
+        parts.append(f"{s_val}秒")
+    return "".join(parts)
+
+
+def _parse_relative_duration(text: str) -> Optional[tuple[int, str, str]]:
+    """テキストから「30分だけ」「1時間半後」「1時間経ったら」などの相対時間を抽出する。"""
+    half_m = re.search(
+        r"(?P<h>\d+)\s*時間半\s*(?P<conn>後|経ったら|たったら|だけ|間)(?:に)?",
+        text,
+    )
+    if half_m:
+        sec = int(half_m.group("h")) * 3600 + 1800
+        return sec, half_m.group("conn"), _format_duration(sec)
+
+    rel_m = re.search(
+        r"(?:(?P<h>\d+)\s*時間)?\s*(?:(?P<m>\d+)\s*分)?\s*(?:(?P<s>\d+)\s*秒)?\s*(?P<conn>後|経ったら|たったら|だけ|間)(?:に)?",
+        text,
+    )
+    if rel_m and (rel_m.group("h") or rel_m.group("m") or rel_m.group("s")):
+        sec = (
+            int(rel_m.group("h") or 0) * 3600
+            + int(rel_m.group("m") or 0) * 60
+            + int(rel_m.group("s") or 0)
+        )
+        if sec > 0:
+            return sec, rel_m.group("conn"), _format_duration(sec)
+    return None
+
+
+async def _run_sb_cmd(workdir: Path, base_dir: Path, device_id: str, command: str) -> bool:
+    sb_bin = workdir / "scripts" / "sb"
+    if not sb_bin.exists():
+        sb_bin = base_dir / "tools" / "sb"
+    if not sb_bin.exists():
+        return False
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            str(sb_bin),
+            "cmd",
+            device_id,
+            command,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        out, _ = await asyncio.wait_for(proc.communicate(), timeout=8.0)
+        if proc.returncode != 0:
+            return False
+        res = json.loads(out.decode("utf-8", errors="replace"))
+        return res.get("statusCode") in (100, None)
+    except Exception:
+        return False
+
+
+async def _try_switchbot_timed(
+    text: str,
+    speaker_id: int,
+    workdir: Path,
+    base_dir: Path,
+    timer_ops: dict[str, Any],
+) -> Optional[str]:
+    if any(w in text for w in ("度", "温度", "湿度", "電力", "状態", "確認", "全部", "すべて", "チャンネル", "冷房", "暖房")):
+        return None
+
+    dur = _parse_relative_duration(text)
+    if not dur:
+        return None
+    sec, conn, dur_str = dur
+
+    turn_on = any(w in text for w in ("つけて", "点けて", "オン", "on", "ON", "起動"))
+    turn_off = any(w in text for w in ("消して", "オフ", "off", "OFF", "止めて", "切って"))
+    if turn_on == turn_off:
+        return None
+
+    devices = _load_switchbot_devices(workdir, base_dir)
+    if not devices:
+        return None
+
+    low_text = text.lower().replace(" ", "")
+    matched = [
+        d for d in devices
+        if d.get("name") and d["name"].lower().replace(" ", "") in low_text
+    ]
+    if len(matched) != 1:
+        return None
+
+    dev = matched[0]
+    # 音・通知の明示指定（デフォルトは消音）
+    want_sound = any(w in text for w in ("音も鳴らして", "アラームも鳴らして", "音鳴らして"))
+    silent = not want_sound
+
+    if turn_on and conn in ("だけ", "間"):
+        # 「〇分だけつけて」→ 即時点灯 ＋ sec秒後に消灯タイマー
+        ok = await _run_sb_cmd(workdir, base_dir, dev["id"], "turnOn")
+        if not ok:
+            return None
+        action = {"type": "switchbot", "device": dev["id"], "command": "turnOff"}
+        await timer_ops["add"](
+            seconds=sec,
+            at=None,
+            label=f"{dev['name']}消灯",
+            kind="reminder",
+            silent=silent,
+            action=action,
+        )
+        return f"{dev['name']}をつけて、{dur_str}後に消すように" + _past_end(speaker_id, "セットした", "セットしました")
+
+    cmd_name = "turnOn" if turn_on else "turnOff"
+    verb_ja = "つける" if turn_on else "消す"
+    label_suffix = "点灯" if turn_on else "消灯"
+    action = {"type": "switchbot", "device": dev["id"], "command": cmd_name}
+    await timer_ops["add"](
+        seconds=sec,
+        at=None,
+        label=f"{dev['name']}{label_suffix}",
+        kind="reminder",
+        silent=silent,
+        action=action,
+    )
+    return f"{dur_str}後に{dev['name']}を{verb_ja}ように" + _past_end(speaker_id, "セットした", "セットしました")
+
+
 async def _try_timer(text: str, speaker_id: int, timer_ops: dict[str, Any]) -> Optional[str]:
     n_end = _noun_end(speaker_id)
     is_timer_word = any(w in text for w in ("タイマー", "アラーム", "リマインド", "リマインダー", "目覚まし"))
@@ -63,8 +193,7 @@ async def _try_timer(text: str, speaker_id: int, timer_ops: dict[str, Any]) -> O
             parts = []
             for t in timers[:3]:
                 rem = int(t.get("remaining_sec", 0))
-                m, s = divmod(rem, 60)
-                rem_str = f"{m}分{s}秒" if m > 0 and s > 0 else (f"{m}分" if m > 0 else f"{s}秒")
+                rem_str = _format_duration(rem) or "0秒"
                 parts.append(f"{t['label']}があと{rem_str}")
             return "、".join(parts) + n_end
 
@@ -77,42 +206,30 @@ async def _try_timer(text: str, speaker_id: int, timer_ops: dict[str, Any]) -> O
             return f"キャンセルできるタイマーはなかった{n_end}"
 
     # 相対時間タイマー（例: 3分後にタイマー、1分30秒後にラーメン教えて）
-    rel_m = re.search(
-        r"(?:(?P<h>\d+)\s*時間)?\s*(?:(?P<m>\d+)\s*分)?\s*(?:(?P<s>\d+)\s*秒)?\s*後(?:に)?(?P<rest>.*)",
-        text,
-    )
-    if rel_m and (rel_m.group("h") or rel_m.group("m") or rel_m.group("s")):
-        rest = rel_m.group("rest") or ""
-        if any(w in text for w in ("タイマー", "アラーム", "リマインド", "リマインダー", "教えて", "鳴らして")):
-            sec = (
-                int(rel_m.group("h") or 0) * 3600
-                + int(rel_m.group("m") or 0) * 60
-                + int(rel_m.group("s") or 0)
+    dur = _parse_relative_duration(text)
+    if dur:
+        sec, conn, dur_str = dur
+        if conn != "だけ" and any(w in text for w in ("タイマー", "アラーム", "リマインド", "リマインダー", "教えて", "鳴らして")):
+            kind = "reminder" if "リマインド" in text else "alarm"
+            rest = re.sub(
+                r"^.*?(?:時間半|時間|分|秒)\s*(?:後|経ったら|たったら|間)\s*(?:に)?",
+                "",
+                text,
             )
-            if sec > 0:
-                kind = "reminder" if "リマインド" in text else "alarm"
-                label_clean = re.sub(
-                    r"(を|の)?(タイマー|アラーム|リマインド|リマインダー)(を)?(かけて|セットして|設定して|登録して|して|お願い|鳴らして)?|(を)?(教えて|鳴らして).*",
-                    "",
-                    rest,
-                ).strip(" 、。")
-                label = label_clean or ("リマインド" if kind == "reminder" else "タイマー")
-                await timer_ops["add"](seconds=sec, at=None, label=label, kind=kind)
-                h_val, rem_s = divmod(sec, 3600)
-                m_val, s_val = divmod(rem_s, 60)
-                dur_parts = []
-                if h_val:
-                    dur_parts.append(f"{h_val}時間")
-                if m_val:
-                    dur_parts.append(f"{m_val}分")
-                if s_val:
-                    dur_parts.append(f"{s_val}秒")
-                dur_str = "".join(dur_parts)
-                return f"{dur_str}後に{label}を" + _past_end(speaker_id, "セットした", "セットしました")
+            label_clean = re.sub(
+                r"(を|の)?(タイマー|アラーム|リマインド|リマインダー)(を)?(かけて|セットして|設定して|登録して|して|お願い|鳴らして)?|(を)?(教えて|鳴らして).*",
+                "",
+                rest,
+            ).strip(" 、。")
+            label = label_clean or ("リマインド" if kind == "reminder" else "タイマー")
+            silent = True if any(w in text for w in ("鳴らさないで", "音なし", "静かに")) else None
+            await timer_ops["add"](seconds=sec, at=None, label=label, kind=kind, silent=silent)
+            return f"{dur_str}後に{label}を" + _past_end(speaker_id, "セットした", "セットしました")
 
     # 時刻指定アラーム / リマインダー（例: 7時半に起こして、19時にゴミ出しリマインド）
+    # (?!間) で「1時間」を「1時」と誤マッチするのを防ぐ
     at_m = re.search(
-        r"(?P<ampm>午前|午後)?\s*(?P<h>\d{1,2})\s*時\s*(?:(?P<half>半)|(?P<m>\d{1,2})\s*分?)?\s*(?:に)?(?P<rest>.*)",
+        r"(?P<ampm>午前|午後)?\s*(?P<h>\d{1,2})\s*時(?!間)\s*(?:(?P<half>半)|(?P<m>\d{1,2})\s*分?)?\s*(?:に)?(?P<rest>.*)",
         text,
     )
     if at_m and any(w in text for w in ("起こして", "アラーム", "タイマー", "リマインド", "リマインダー")):
@@ -221,6 +338,10 @@ async def try_fast_path(
         return None
 
     reply = _try_clock(norm, speaker_id)
+    if reply:
+        return reply
+
+    reply = await _try_switchbot_timed(norm, speaker_id, workdir, base_dir, timer_ops)
     if reply:
         return reply
 

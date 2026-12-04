@@ -13,6 +13,9 @@ case "$cmd" in
     label="タイマー"
     kind="alarm"
     notify_discord="false"
+    silent="null"
+    sb_device=""
+    sb_cmd=""
     while [ $# -gt 0 ]; do
       case "$1" in
         --sec|--seconds) seconds="$2"; shift 2 ;;
@@ -20,6 +23,10 @@ case "$cmd" in
         --label) label="$2"; shift 2 ;;
         --kind) kind="$2"; shift 2 ;;
         --discord) notify_discord="true"; shift ;;
+        --silent) silent="true"; shift ;;
+        --sound|--no-silent) silent="false"; shift ;;
+        --sb-device) sb_device="$2"; shift 2 ;;
+        --sb-cmd) sb_cmd="$2"; shift 2 ;;
         *) shift ;;
       esac
     done
@@ -29,9 +36,14 @@ case "$cmd" in
       --arg label "$label" \
       --arg kind "$kind" \
       --argjson discord "$notify_discord" \
+      --argjson silent "$silent" \
+      --arg sb_device "$sb_device" \
+      --arg sb_cmd "$sb_cmd" \
       '{label: $label, kind: $kind, notify_discord: $discord}
       + (if $sec != "" then {seconds: ($sec | tonumber)} else {} end)
-      + (if $at != "" then {at: $at} else {} end)')"
+      + (if $at != "" then {at: $at} else {} end)
+      + (if $silent != null then {silent: $silent} else {} end)
+      + (if $sb_device != "" and $sb_cmd != "" then {action: {type: "switchbot", device: $sb_device, command: $sb_cmd}} else {} end)')"
     curl -sf -X POST "${BASE_URL}/api/timers" \
       -H "Content-Type: application/json" \
       -d "$payload"

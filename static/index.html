@@ -1721,17 +1721,25 @@
         }
       }
       if (Array.isArray(data.timers)) {
-        syncedTimers = data.timers.slice();
+        const srvNow = Number(data.server_now || 0);
+        syncedTimersAtMs = performance.now();
+        syncedTimers = data.timers.map(t => {
+          const baseRem = srvNow > 0 && t.fire_at
+            ? Math.max(0, Number(t.fire_at) - srvNow)
+            : Number(t.remaining_sec || 0);
+          return { ...t, _baseRem: baseRem };
+        });
         renderTimerBadge();
       }
       if (needVisual) applyCharacterVisual();
     }
 
     let syncedTimers = [];
+    let syncedTimersAtMs = performance.now();
     function renderTimerBadge() {
-      const nowSec = Date.now() / 1000;
+      const elapsedSec = Math.max(0, (performance.now() - syncedTimersAtMs) / 1000);
       const upcoming = syncedTimers
-        .map(t => ({ ...t, rem: Math.max(0, Math.round(Number(t.fire_at || 0) - nowSec)) }))
+        .map(t => ({ ...t, rem: Math.max(0, Math.round(Number(t._baseRem ?? t.remaining_sec ?? 0) - elapsedSec)) }))
         .filter(t => t.rem > 0)
         .sort((a, b) => a.rem - b.rem);
       if (upcoming.length === 0) {
