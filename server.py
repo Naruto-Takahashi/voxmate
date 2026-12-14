@@ -1765,6 +1765,31 @@ async def ws_voice(websocket: WebSocket):
             processing_task.cancel()
 
 
+
+KWS_VERIFY = os.environ.get("VOXMATE_KWS_VERIFY", "1").lower() not in ("0", "false", "no")
+KWS_VERIFY_SECONDS = 2.2
+
+
+def _verify_wake_phrase(pcm16: bytes) -> tuple[bool, str]:
+    """KWS の候補区間を Whisper で文字起こしし、「ちょっと聞いて」と言ったかを確かめる。"""
+    a = np.frombuffer(pcm16, dtype=np.int16).astype(np.float32)
+    peak = float(np.max(np.abs(a))) if a.size else 0.0
+    if peak < 300:
+        return False, ""
+    a = np.clip(a * min(20.0, 24000.0 / peak), -32768, 32767).astype(np.int16)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        wav_path = Path(tmpdir) / "wake.wav"
+        with wave.open(str(wav_path), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16000)
+            w.writeframes(a.tobytes())
+        text = _transcribe_wav_file(wav_path)
+    t = re.sub(r"[\s、。,.!?！？「」]", "", text)
+    ok = "ちょっと" in t and ("聞" in t or "きい" in t or "きく" in t)
+    return ok, text
+
+
 @app.websocket("/ws/kws")
 async def ws_kws(websocket: WebSocket):
     """openWakeWord による超低遅延ウェイクワード検知ストリーム (16kHz int16 PCM)。"""
@@ -1779,6 +1804,8 @@ async def ws_kws(websocket: WebSocket):
     buf = bytearray()
     streak = 0
     cooldown_until = 0.0
+    ring = bytearray()  # 直近の音声（候補の検証用）
+    ring_max = int(16000 * 2 * KWS_VERIFY_SECONDS)
 
     try:
         while True:
@@ -1790,6 +1817,7 @@ async def ws_kws(websocket: WebSocket):
                     data = json.loads(msg["text"])
                     if data.get("type") == "reset":
                         buf.clear()
+                        ring.clear()
                         streak = 0
                         oww.reset()
                 except Exception:
@@ -1803,6 +1831,9 @@ async def ws_kws(websocket: WebSocket):
                 frame = bytes(buf[:FRAME_BYTES])
                 del buf[:FRAME_BYTES]
                 pcm = np.frombuffer(frame, dtype=np.int16)
+                ring.extend(frame)
+                if len(ring) > ring_max:
+                    del ring[: len(ring) - ring_max]
                 scores = await asyncio.to_thread(oww.predict, pcm)
                 now = time.monotonic()
                 if now < cooldown_until:
@@ -1820,13 +1851,25 @@ async def ws_kws(websocket: WebSocket):
                     streak = 0
 
                 if streak >= KWS_PATIENCE or score >= 0.92:
-                    print(f"[KWS] woke! label={best_label} score={score:.3f}", flush=True)
+                    streak = 0
+                    if KWS_VERIFY:
+                        # テレビや話し声など、モデルが高い確度で誤反応する音を Whisper で弾く
+                        ok, heard = await asyncio.to_thread(_verify_wake_phrase, bytes(ring))
+                        print(f"[KWS] candidate score={score:.3f} heard={heard!r} -> {'WAKE' if ok else 'reject'}", flush=True)
+                        if not ok:
+                            oww.reset()
+                            buf.clear()
+                            ring.clear()
+                            cooldown_until = time.monotonic() + 2.0
+                            continue
+                    else:
+                        print(f"[KWS] woke! label={best_label} score={score:.3f}", flush=True)
                     await websocket.send_json(
                         {"type": "woke", "label": best_label, "score": round(score, 3)}
                     )
                     oww.reset()
                     buf.clear()
-                    streak = 0
-                    cooldown_until = now + 1.5
+                    ring.clear()
+                    cooldown_until = time.monotonic() + 1.5
     except WebSocketDisconnect:
         pass
