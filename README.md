@@ -204,6 +204,7 @@ SWITCHBOT_SECRET="your_secret"
 | `VOXMATE_BACKEND` | `agy` | AI バックエンド（`agy` / `claude` / `gemini` / `muse`） |
 | `MUSEGADGET_STATE_DIR` | `~/.local/share/voxmate/muse` | Muse のペアリング情報とソケットの保存先 |
 | `MUSEGADGET_SOCKET` | 上記の `service.sock` | Muse 会話サービスのソケット |
+| `VOXMATE_MUSE_SESSION` | （空：メインチャット） | 指定した名前のサイドチャットへ送る。名前は決まった UUID に変換される（UUID を直接指定も可）。未作成なら最初のメッセージで作られる |
 | `VOXMATE_WORKDIR` | `./chat_workspace` | エージェントの作業ディレクトリ（`VOXMATE.md` 等を配置） |
 | `AGY_MODEL` | `gemini-4-carbon-low` | `agy` 利用時の初期モデル |
 | `CLAUDE_MODEL` | `""` | `claude` 利用時のモデル指定 |

@@ -2,6 +2,14 @@ import asyncio
 import json
 import os
 from pathlib import Path
+import uuid
+
+
+def _session_uuid(name):
+    try:
+        return str(uuid.UUID(name))
+    except ValueError:
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, "voxmate:muse-session:" + name))
 
 
 class MuseSession:
@@ -10,6 +18,10 @@ class MuseSession:
         state_dir = Path(os.environ.get("MUSEGADGET_STATE_DIR", Path.home() / ".local/share/voxmate/muse"))
         self.socket = Path(os.environ.get("MUSEGADGET_SOCKET", state_dir / "service.sock"))
         self.clean_for_speech_fn = clean_for_speech_fn
+        # 指定すると、メインチャットではなくこの名前のサイドチャットへ送る（未作成なら最初のメッセージで作られる）
+        # Muse はサイドチャット ID に UUID を要求する。名前（例: voxmate-echo）なら、そこから決まった UUID を作る
+        name = os.environ.get("VOXMATE_MUSE_SESSION", "").strip()
+        self.session_id = _session_uuid(name) if name else ""
         self.conversation_id = "muse"
         self.model = "muse"
         self.proc = None
@@ -30,6 +42,8 @@ class MuseSession:
                 reader, writer = await asyncio.open_unix_connection(str(self.socket))
                 try:
                     message = {"message": user_text, "wait": 90}
+                    if self.session_id:
+                        message["session_id"] = self.session_id
                     writer.write(json.dumps(message, ensure_ascii=False).encode() + b"\n")
                     await writer.drain()
                     data = await asyncio.wait_for(reader.readline(), timeout=110)
