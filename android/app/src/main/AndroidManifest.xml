@@ -6,6 +6,8 @@
 
     <application
         android:label="VoxMate"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.VoxMate">
         <activity
