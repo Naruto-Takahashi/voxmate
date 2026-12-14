@@ -21,7 +21,7 @@ for _ in $(seq 1 30); do
 done
 
 # adb の実体パスを起動時に1回だけ解決し、15秒おきに adb reverse を維持
-ADB_BIN="$(command -v adb || nix shell nixpkgs#android-tools -c which adb 2>/dev/null || true)"
+ADB_BIN="$(command -v adb || true)"
 run_adb_reverse() {
   if [ -n "$ADB_BIN" ] && [ -x "$ADB_BIN" ]; then
     "$ADB_BIN" reverse tcp:8000 tcp:8000 >/dev/null 2>&1 || true

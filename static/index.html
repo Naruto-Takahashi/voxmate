@@ -2897,7 +2897,9 @@
 
     resetBtn.addEventListener("click", async () => {
       stopPlaybackOnly();
-      await fetch("/api/reset", { method: "POST" });
+      const response = await fetch("/api/reset", { method: "POST" });
+      if (!response.ok) { metaText.textContent = "リセットできませんでした"; return; }
+      const result = await response.json();
       historyItems = [];
       hasChatted = false;
       renderChatFeed();
@@ -2905,7 +2907,9 @@
       applyCharacterVisual();
       closeSheets();
       setCallState("idle");
-      metaText.textContent = "リセットしました";
+      metaText.textContent = result.muse_history_unchanged
+        ? "VoxMate の履歴を消去しました。Muse の履歴は残ります"
+        : "リセットしました";
     });
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

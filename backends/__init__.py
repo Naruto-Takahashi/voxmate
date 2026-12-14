@@ -5,11 +5,13 @@ from typing import Callable
 from backends.agy import PersistentAgySession
 from backends.claude import ClaudeCodeSession
 from backends.gemini import GeminiApiSession
+from backends.muse import MuseSession
 
 _BACKENDS = {
     "agy": PersistentAgySession,
     "claude": ClaudeCodeSession,
     "gemini": GeminiApiSession,
+    "muse": MuseSession,
 }
 
 

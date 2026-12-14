@@ -1002,7 +1002,7 @@ async def reset_conversation():
     shared_state["history"] = []
     shared_state["state_version"] += 1
     _save_shared_state()
-    return {"ok": True}
+    return {"ok": True, "muse_history_unchanged": agy_session.model == "muse"}
 
 
 @app.post("/api/tts")

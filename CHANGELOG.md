@@ -2,6 +2,16 @@
 
 VoxMate の主な変更点・リリース内容を記録しています。
 
+## [Unreleased]
+
+### 追加・改善
+
+- **Muse バックエンド（実験的） (`backends/muse.py`, `backends/muse_service.py`, `tools/`)**
+  - `VOXMATE_BACKEND=muse` で公式 Gadget SDK 経由の Muse とのテキスト会話に対応（録音の文字起こしと VOICEVOX 読み上げは VoxMate 側）
+  - SDK のバージョン固定インストール（`tools/setup-muse.sh`）、ペアリング済み情報の取り込み（`tools/import_muse_pairing.py`）、端末操作を公開しない会話専用サービスを追加
+  - Mac の Bluetooth だけでの新規ペアリングは Muse アプリに拒否されるため非対応（`tools/experimental/` に実験コードのみ）。Linux 機・muse-echo・ESP32 でペアリングしてから取り込む
+  - 起動時の既定バックエンドは従来どおり `agy`
+
 ## [0.1.4] - 2026-11-26
 
 AmiVoice API による音声認識バックエンド（`VOXMATE_STT=amivoice`）と開発・リリース規約（`CONTRIBUTING.md`）を追加したリリースです。
