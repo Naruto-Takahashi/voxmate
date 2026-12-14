@@ -129,6 +129,20 @@ VOXMATE_BACKEND=muse ./start.sh
 
 Muse 側の会話履歴は VoxMate のリセット操作では消去されません。Muse の返答は全体を受け取ってから読み上げます。モデル切替、ワークスペースの指示やキャラクター口調の適用、Muse からの端末操作はこの接続では対応していません。
 
+### Echo Show 5 用の専用アプリ（任意）
+
+`android/` は、`http://localhost:8000` を全画面で表示するだけの小さな WebView アプリです（Android 8 以降、権限はマイクのみ）。ブラウザのタブやアドレスバーがなく、画面を常時点灯にし、マイク許可は初回の 1 回で済みます。ページは Mac から `adb reverse` で配信されるため、`start.sh` の `adb reverse` が動いている必要があります。
+
+```bash
+cd android
+JAVA_HOME=<JDK 17 以上> ANDROID_HOME=$HOME/Android/Sdk ./gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+adb shell pm grant app.voxmate.echo android.permission.RECORD_AUDIO   # 任意: 許可ダイアログを省く
+adb shell am start -n app.voxmate.echo/.MainActivity
+```
+
+署名は debug 鍵で、配布用ではありません。サーバーが未起動でも 3 秒おきに再読み込みします。
+
 ### 4. AI バックエンドの選択と起動
 
 デフォルトは Antigravity CLI（`agy`）です。Claude Code を使う場合は `VOXMATE_BACKEND=claude`、公式 Gemini API（`GEMINI_API_KEY`）を使う場合は `VOXMATE_BACKEND=gemini` を指定して起動します。
