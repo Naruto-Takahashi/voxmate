@@ -2367,6 +2367,19 @@
       return out;
     }
 
+    let pendingSpeech = null;
+
+    function flushSpeech(chunks, sr, needWake) {
+      // 小さい声は Whisper の精度が落ちるため、発話ごとにピークを 0.8 付近まで持ち上げる（最大 20 倍）
+      let peak = 0;
+      for (const c of chunks) for (let i = 0; i < c.length; i++) { const a = Math.abs(c[i]); if (a > peak) peak = a; }
+      if (peak > 0.02 && peak < 0.5) {
+        const k = Math.min(20, 0.8 / peak);
+        for (const c of chunks) for (let i = 0; i < c.length; i++) c[i] *= k;
+      }
+      sendAudioStream(encodePcmWav(chunks, sr, 16000), "wav", needWake);
+    }
+
     function resetKws() {
       if (kwsWs && kwsWs.readyState === WebSocket.OPEN) {
         try { kwsWs.send(JSON.stringify({ type: "reset" })); } catch (_) {}
@@ -2400,6 +2413,13 @@
             triggerPortraitMotion("anim-nod");
             kwsWokeAtMs = now;
             openFollowUp("お呼びですか？", 12000);
+            // 呼びかけに続けて話し終えていた場合（「ちょっと聞いて、〇〇して」）は、保留した発話を本題として送る
+            const held = pendingSpeech;
+            pendingSpeech = null;
+            if (held && now - held.at < 5000 && held.durMs > 2800) {
+              kwsWokeAtMs = 0;
+              flushSpeech(held.chunks, held.sr, false);
+            }
           }
         } catch (_) {}
       };
@@ -2510,7 +2530,9 @@
               const needWake = now > followUpUntil;
               if (kwsEnabled && kwsWs && kwsWs.readyState === WebSocket.OPEN) {
                 if (needWake) {
-                  // KWS が有効でウェイクワード未検知の発話は Whisper へ送らず破棄
+                  // ウェイクワードの検証（Whisper）は発話の終了より遅れることがあるため、
+                  // 破棄せず短時間保留し、検証が通ったときに本題として送る
+                  pendingSpeech = { chunks: chunksToSend, sr, durMs: totalMs, at: now };
                   return;
                 }
                 if (kwsWokeAtMs > 0 && (lastVoiceMs - kwsWokeAtMs) < 450) {
@@ -2520,15 +2542,7 @@
                 }
               }
               kwsWokeAtMs = 0;
-              // 小さい声は Whisper の精度が落ちるため、発話ごとにピークを 0.8 付近まで持ち上げる（最大 20 倍）
-              let peak = 0;
-              for (const c of chunksToSend) for (let i = 0; i < c.length; i++) { const a = Math.abs(c[i]); if (a > peak) peak = a; }
-              if (peak > 0.02 && peak < 0.5) {
-                const k = Math.min(20, 0.8 / peak);
-                for (const c of chunksToSend) for (let i = 0; i < c.length; i++) c[i] *= k;
-              }
-              const wavBlob = encodePcmWav(chunksToSend, sr, 16000);
-              sendAudioStream(wavBlob, "wav", needWake);
+              flushSpeech(chunksToSend, sr, needWake);
             }
           }
         };
