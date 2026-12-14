@@ -1,5 +1,7 @@
 # VoxMate
 
+Experimental Muse integration: run `bash tools/setup-muse.sh`, import an existing pairing with `~/.local/share/voxmate/muse-sdk/venv/bin/python tools/import_muse_pairing.py <state-dir>`, start `~/.local/share/voxmate/muse-sdk/venv/bin/python backends/muse_service.py`, then start VoxMate with `VOXMATE_BACKEND=muse`. New pairing cannot be done from macOS alone (the Muse app rejects the CoreBluetooth gadget with a firmware-update prompt); pair with the official Linux SDK, muse-echo or ESP32 first. See the [Japanese setup notes](README.md#muse-バックエンド) for details. VoxMate's reset does not delete Muse's conversation history.
+
 [日本語](README.md) | **English**
 
 A **cross-platform, multi-device personal voice assistant** combining local Whisper STT (`mlx-whisper` / `faster-whisper`), deterministic fast-path routing, pluggable AI agents (`agy` / `claude`), and VOICEVOX speech synthesis.

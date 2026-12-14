@@ -2,6 +2,29 @@
 
 VoxMate の主な変更点・リリース内容を記録しています。
 
+## [Unreleased]
+
+## [0.2.0] - 2026-12-15
+
+Muse バックエンドと Echo Show 5 専用アプリ、ウェイクワードの 2 段階検証を追加したリリースです。
+
+### 追加・改善
+
+- **Muse バックエンド（実験的） (`backends/muse.py`, `backends/muse_service.py`, `tools/`)**
+  - `VOXMATE_BACKEND=muse` で公式 Gadget SDK 経由の Muse とのテキスト会話に対応（録音の文字起こしと VOICEVOX 読み上げは VoxMate 側）
+  - `VOXMATE_MUSE_SESSION` でサイドチャットに送信（名前は UUID に変換）
+  - SDK のバージョン固定インストール（`tools/setup-muse.sh`）、ペアリング済み情報の取り込み（`tools/import_muse_pairing.py`）、端末操作を公開しない会話専用サービスを追加
+  - Mac の Bluetooth だけでの新規ペアリングは Muse アプリに拒否されるため非対応（`tools/experimental/` に実験コードのみ）。Linux 機・muse-echo・ESP32 でペアリングしてから取り込む
+  - 起動時の既定バックエンドは従来どおり `agy`
+- **Echo Show 5 専用 Android アプリ (`android/`)**
+  - フルスクリーン WebView でマイク権限を扱う `app.voxmate.echo`。ランチャーアイコン付き
+- **ウェイクワード (`server.py`, `static/index.html`)**
+  - KWS 候補を Whisper（small）で検証する 2 段階検知で誤作動を抑制。「聞き取り中…」表示を追加
+  - 低音量マイク向けのゲイン（`?micgain=`）・正規化、確信度の低い認識結果と定型ノイズ文の除外
+  - ウェイクワード検証中に話し終えた発話を保持して送信
+- **画面レイアウト (`static/index.html`)**
+  - 立ち絵を左、チャットを右に配置。Echo の小型画面ではマイクボタンを廃止し、チャット欄を縦に拡大
+
 ## [0.1.4] - 2026-11-26
 
 AmiVoice API による音声認識バックエンド（`VOXMATE_STT=amivoice`）と開発・リリース規約（`CONTRIBUTING.md`）を追加したリリースです。

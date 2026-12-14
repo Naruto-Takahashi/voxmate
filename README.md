@@ -60,7 +60,7 @@ PC・スマホ・Echo Show 5 で画面とアラームを同期しながら、時
 
 - **STT**: macOS Apple Silicon は `mlx-whisper`、Linux / Windows は `faster-whisper` を自動選択（`uv sync` で環境に応じて自動インストール） + Silero VAD。`VOXMATE_STT=amivoice` で AmiVoice API（`stt_amivoice.py`）へ切替可能
 - **Fast-Path**: `fast_path.py`（時計・タイマー・SwitchBot キャッシュ照合）
-- **LLM バックエンド**: `backends/agy.py` (`agy`) / `backends/claude.py` (`claude`) / `backends/gemini.py` (`gemini`)
+- **LLM バックエンド**: `agy` / `claude` / `gemini` / 実験的な `muse`
 - **TTS**: VOICEVOX Engine (`http://127.0.0.1:50021`) + Web Audio API ゲイン制御・音素同期リップシンク
 
 ---
@@ -101,6 +101,47 @@ uv sync
 
 > [!TIP]
 > `static/portraits/` が空の場合でも、右ペインにはキャラクターカラーの音声プレースホルダー、設定一覧にはイニシャルアイコンが表示され、リンク切れにならず利用できます。
+
+### Muse バックエンド
+
+`VOXMATE_BACKEND=muse` は公式 Gadget SDK を通じて Muse とテキストで会話します。録音は VoxMate が文字起こしし、返答は VOICEVOX が読み上げます。リアルタイム音声通話ではありません。
+
+この連携は試験段階です。**新規ペアリングは VoxMate 単体では行えません。** Mac の Bluetooth（CoreBluetooth）は広告にメーカーデータを載せられず、iPhone の Muse アプリがファームウェア更新を要求して拒否するためです（実機で確認済み。詳しい原因は未特定で、メーカーデータ欠落が有力な仮説です）。次のいずれかでペアリングしてから、その情報を取り込みます。
+
+- 公式 SDK が動く Linux 機（Raspberry Pi など）、Android の muse-echo、ESP32 ファームウェア
+
+Muse アプリと [SDK トークン](https://gadgets.muse.ai/settings/sdk-tokens) を用意し、SDK の利用条件は [公式の手順](https://github.com/facebookincubator/muse-gadget-sdk/tree/66dd8c418700cb7f8a6503d8fd2e17be2524b841/linux) を確認してください。公式の通常サービスは端末操作を公開するため、次の会話専用サービスを使用してください。
+
+```bash
+bash tools/setup-muse.sh
+# ペアリング済みの状態ディレクトリ（identity.json / pairing.json / sdk_token）を取り込む
+~/.local/share/voxmate/muse-sdk/venv/bin/python tools/import_muse_pairing.py /path/to/state
+# 別の端末で会話専用サービスを起動
+~/.local/share/voxmate/muse-sdk/venv/bin/python backends/muse_service.py
+# VoxMate を起動
+VOXMATE_BACKEND=muse ./start.sh
+```
+
+`tools/experimental/` には Mac の Bluetooth で直接ペアリングを試した実験コードがありますが、動作しません。
+
+状態ディレクトリは `~/.local/share/voxmate/muse`、ソケットはその中の `service.sock` です。変更する場合は両プロセスに同じ `MUSEGADGET_STATE_DIR` または `MUSEGADGET_SOCKET` を設定してください。認証情報を Git や他人に共有しないでください。同じペアリング情報を複数の稼働中サービスで共有すると更新が競合する可能性があります。
+取り込みツールは、すでにペアリング済みの場合は既存データを上書きしません（上書きするなら `--force`）。
+
+Muse 側の会話履歴は VoxMate のリセット操作では消去されません。Muse の返答は全体を受け取ってから読み上げます。モデル切替、ワークスペースの指示やキャラクター口調の適用、Muse からの端末操作はこの接続では対応していません。
+
+### Echo Show 5 用の専用アプリ（任意）
+
+`android/` は、`http://localhost:8000` を全画面で表示するだけの小さな WebView アプリです（Android 8 以降、権限はマイクのみ）。ブラウザのタブやアドレスバーがなく、画面を常時点灯にし、マイク許可は初回の 1 回で済みます。ページは Mac から `adb reverse` で配信されるため、`start.sh` の `adb reverse` が動いている必要があります。
+
+```bash
+cd android
+JAVA_HOME=<JDK 17 以上> ANDROID_HOME=$HOME/Android/Sdk ./gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+adb shell pm grant app.voxmate.echo android.permission.RECORD_AUDIO   # 任意: 許可ダイアログを省く
+adb shell am start -n app.voxmate.echo/.MainActivity
+```
+
+署名は debug 鍵で、配布用ではありません。サーバーが未起動でも 3 秒おきに再読み込みします。
 
 ### 4. AI バックエンドの選択と起動
 
@@ -160,7 +201,10 @@ SWITCHBOT_SECRET="your_secret"
 
 | 変数名 | デフォルト値 | 説明 |
 | :--- | :--- | :--- |
-| `VOXMATE_BACKEND` | `agy` | AI バックエンド（`agy` / `claude`） |
+| `VOXMATE_BACKEND` | `agy` | AI バックエンド（`agy` / `claude` / `gemini` / `muse`） |
+| `MUSEGADGET_STATE_DIR` | `~/.local/share/voxmate/muse` | Muse のペアリング情報とソケットの保存先 |
+| `MUSEGADGET_SOCKET` | 上記の `service.sock` | Muse 会話サービスのソケット |
+| `VOXMATE_MUSE_SESSION` | （空：メインチャット） | 指定した名前のサイドチャットへ送る。名前は決まった UUID に変換される（UUID を直接指定も可）。未作成なら最初のメッセージで作られる |
 | `VOXMATE_WORKDIR` | `./chat_workspace` | エージェントの作業ディレクトリ（`VOXMATE.md` 等を配置） |
 | `AGY_MODEL` | `gemini-4-carbon-low` | `agy` 利用時の初期モデル |
 | `CLAUDE_MODEL` | `""` | `claude` 利用時のモデル指定 |
