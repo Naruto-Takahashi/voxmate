@@ -1770,6 +1770,36 @@ KWS_VERIFY = os.environ.get("VOXMATE_KWS_VERIFY", "1").lower() not in ("0", "fal
 KWS_VERIFY_SECONDS = 2.2
 
 
+# 呼びかけの確認だけなので、軽い小型モデルで十分（large-v3-turbo より速く、録音での確認では精度も同等以上だった）
+KWS_VERIFY_MODEL = os.environ.get("VOXMATE_KWS_VERIFY_MODEL", "mlx-community/whisper-small-mlx")
+
+
+def _transcribe_wake_clip(wav_path: Path) -> str:
+    if mlx_whisper is None or os.environ.get("VOXMATE_STT", "").strip().lower() in ("amivoice", "faster-whisper"):
+        return _transcribe_wav_file(wav_path)
+    result = mlx_whisper.transcribe(
+        str(wav_path),
+        path_or_hf_repo=KWS_VERIFY_MODEL,
+        language="ja",
+        initial_prompt="自然な日本語の会話です。",
+        condition_on_previous_text=False,
+        no_speech_threshold=0.6,
+        compression_ratio_threshold=2.2,
+    )
+    return _drop_unreliable_segments(result)
+
+
+def _warm_wake_verifier() -> None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        wav_path = Path(tmpdir) / "warm.wav"
+        with wave.open(str(wav_path), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16000)
+            w.writeframes(b"\x00\x00" * 16000)
+        _transcribe_wake_clip(wav_path)
+
+
 def _verify_wake_phrase(pcm16: bytes) -> tuple[bool, str]:
     """KWS の候補区間を Whisper で文字起こしし、「ちょっと聞いて」と言ったかを確かめる。"""
     a = np.frombuffer(pcm16, dtype=np.int16).astype(np.float32)
@@ -1784,7 +1814,7 @@ def _verify_wake_phrase(pcm16: bytes) -> tuple[bool, str]:
             w.setsampwidth(2)
             w.setframerate(16000)
             w.writeframes(a.tobytes())
-        text = _transcribe_wav_file(wav_path)
+        text = _transcribe_wake_clip(wav_path)
     t = re.sub(r"[\s、。,.!?！？「」]", "", text)
     ok = "ちょっと" in t and ("聞" in t or "きい" in t or "きく" in t)
     return ok, text
@@ -1800,6 +1830,8 @@ async def ws_kws(websocket: WebSocket):
         return
 
     oww = await asyncio.to_thread(_create_kws_model)
+    if KWS_VERIFY:
+        await asyncio.to_thread(_warm_wake_verifier)
     FRAME_BYTES = 1280 * 2  # 80ms @ 16kHz int16
     buf = bytearray()
     streak = 0
