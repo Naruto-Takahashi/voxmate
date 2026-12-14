@@ -1560,8 +1560,11 @@
         next = "listening";
       }
       if (prev === "speaking" && next !== "speaking") {
-        hfCooldownUntil = Date.now() + 700;
+        // 返答音声の残響・直前の音声を拾った誤検知を防ぐため、待機再開まで少し待つ
+        hfCooldownUntil = Date.now() + 1600;
       }
+      // 聞き取りを離れるとき、KWS 側に残った音声の特徴量を捨てる（再開直後の誤検知対策）
+      if (prev === "listening" && next !== "listening") resetKws();
       callState = next;
       document.body.classList.remove("mode-listening", "mode-recording", "mode-thinking", "mode-speaking");
       if (next !== "idle") document.body.classList.add(`mode-${next}`);
@@ -2364,6 +2367,12 @@
       return out;
     }
 
+    function resetKws() {
+      if (kwsWs && kwsWs.readyState === WebSocket.OPEN) {
+        try { kwsWs.send(JSON.stringify({ type: "reset" })); } catch (_) {}
+      }
+    }
+
     function disconnectKwsWs() {
       if (kwsWs) {
         try { kwsWs.close(); } catch (_) {}
@@ -2508,6 +2517,13 @@
                 }
               }
               kwsWokeAtMs = 0;
+              // 小さい声は Whisper の精度が落ちるため、発話ごとにピークを 0.8 付近まで持ち上げる（最大 20 倍）
+              let peak = 0;
+              for (const c of chunksToSend) for (let i = 0; i < c.length; i++) { const a = Math.abs(c[i]); if (a > peak) peak = a; }
+              if (peak > 0.02 && peak < 0.5) {
+                const k = Math.min(20, 0.8 / peak);
+                for (const c of chunksToSend) for (let i = 0; i < c.length; i++) c[i] *= k;
+              }
               const wavBlob = encodePcmWav(chunksToSend, sr, 16000);
               sendAudioStream(wavBlob, "wav", needWake);
             }
