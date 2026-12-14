@@ -61,7 +61,8 @@ public class MainActivity extends Activity {
     }
 
     private void grantMic(PermissionRequest request) {
-        if (!URL.startsWith(request.getOrigin().toString())) {
+        // The origin carries a trailing slash ("http://localhost:8000/"); compare host and port.
+        if (!"localhost".equals(request.getOrigin().getHost()) || request.getOrigin().getPort() != 8000) {
             request.deny();
             return;
         }
