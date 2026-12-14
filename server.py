@@ -566,6 +566,21 @@ def _get_faster_whisper_model():
     return _faster_whisper_model
 
 
+def _drop_unreliable_segments(result: dict) -> str:
+    """Whisper は無音・雑音にも文章を作り出す。確信度の低い区間は捨てる。"""
+    segments = result.get("segments")
+    if not segments:
+        return (result.get("text") or "").strip()
+    kept = []
+    for seg in segments:
+        if float(seg.get("no_speech_prob", 0.0)) > 0.6 and float(seg.get("avg_logprob", 0.0)) < -0.7:
+            continue
+        if float(seg.get("avg_logprob", 0.0)) < -1.0:
+            continue
+        kept.append((seg.get("text") or "").strip())
+    return "".join(kept).strip()
+
+
 def _transcribe_wav_file(wav_path: Path) -> str:
     prefer = os.environ.get("VOXMATE_STT", "").strip().lower()
     if prefer == "amivoice":
@@ -584,7 +599,7 @@ def _transcribe_wav_file(wav_path: Path) -> str:
             no_speech_threshold=0.6,
             compression_ratio_threshold=2.2,
         )
-        return (result.get("text") or "").strip()
+        return _drop_unreliable_segments(result)
 
     model = _get_faster_whisper_model()
     segments, _ = model.transcribe(
@@ -638,6 +653,13 @@ def transcribe_audio_bytes(audio_bytes: bytes, suffix: str = ".webm") -> str:
             "ん",
         }
         if text in hallucinations:
+            return ""
+        # 雑音から作られがちな定型句、および日本語として成立しない出力（欧文や記号だらけ）は捨てる
+        noise_phrases = ("次の動画でお会いしましょう", "チャンネル登録", "ご視聴ありがとう", "ご覧いただき")
+        if any(p in text for p in noise_phrases):
+            return ""
+        letters = [c for c in text if c.isalpha()]
+        if letters and sum(1 for c in letters if c.isascii()) / len(letters) > 0.3:
             return ""
         return text
 

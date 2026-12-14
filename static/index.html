@@ -2433,6 +2433,7 @@
         let speechActive = false;
         let speechChunks = [];
         let speechStartMs = 0;
+        let hotChunks = 0; // 発話中にしきい値を超えたチャンクの数（短い物音の送信を防ぐ）
         let lastVoiceMs = 0;
 
         hfSource = audioCtx.createMediaStreamSource(hfStream);
@@ -2480,6 +2481,7 @@
               consecHot++;
               if (consecHot >= 2) {
                 speechActive = true;
+                hotChunks = consecHot;
                 speechStartMs = now;
                 lastVoiceMs = now;
                 speechChunks = preRollChunks.splice(0, preRollChunks.length);
@@ -2494,6 +2496,7 @@
             if (rms >= threshold * 0.72) {
               lastVoiceMs = now;
             }
+            if (rms >= threshold) hotChunks++;
             const silenceMs = now - lastVoiceMs;
             const totalMs = now - speechStartMs;
             if (silenceMs >= 1050 || totalMs >= 12000) {
@@ -2501,7 +2504,7 @@
               speechActive = false;
               speechChunks = [];
               consecHot = 0;
-              if (totalMs < 350) {
+              if (totalMs < 350 || hotChunks < 4) {
                 return;
               }
               const needWake = now > followUpUntil;
