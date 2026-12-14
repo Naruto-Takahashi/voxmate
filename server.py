@@ -1886,13 +1886,16 @@ async def ws_kws(websocket: WebSocket):
                     streak = 0
                     if KWS_VERIFY:
                         # テレビや話し声など、モデルが高い確度で誤反応する音を Whisper で弾く
+                        await websocket.send_json({"type": "candidate"})  # 画面だけ先に反応させる（音は検証後）
+                        t_verify = time.monotonic()
                         ok, heard = await asyncio.to_thread(_verify_wake_phrase, bytes(ring))
-                        print(f"[KWS] candidate score={score:.3f} heard={heard!r} -> {'WAKE' if ok else 'reject'}", flush=True)
+                        print(f"[KWS] candidate score={score:.3f} heard={heard!r} -> {'WAKE' if ok else 'reject'} (verify {time.monotonic() - t_verify:.2f}s)", flush=True)
                         if not ok:
+                            await websocket.send_json({"type": "rejected"})
                             oww.reset()
                             buf.clear()
                             ring.clear()
-                            cooldown_until = time.monotonic() + 2.0
+                            cooldown_until = time.monotonic() + 1.0
                             continue
                     else:
                         print(f"[KWS] woke! label={best_label} score={score:.3f}", flush=True)

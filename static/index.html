@@ -2406,6 +2406,17 @@
             disconnectKwsWs();
             return;
           }
+          if (msg.type === "candidate") {
+            // 検証中は画面だけ先に反応させる（誤反応なら "rejected" で元に戻す）
+            if (hfActive && callState === "listening" && Date.now() > followUpUntil) {
+              metaText.textContent = "聞き取り中…";
+            }
+            return;
+          }
+          if (msg.type === "rejected") {
+            if (metaText.textContent === "聞き取り中…") metaText.textContent = "のんびり待機中";
+            return;
+          }
           if (msg.type === "woke") {
             const now = Date.now();
             if (!hfActive || callState !== "listening" || alarmActive || now < hfCooldownUntil || now <= followUpUntil) return;
