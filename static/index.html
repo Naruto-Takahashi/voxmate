@@ -323,7 +323,7 @@
     /* コンパクトな丸型マイクアイコンボタン */
     .talk-btn {
       position: absolute;
-      left: calc(62% - 54px);
+      left: calc(38% - 64px); /* 立ち絵ペインの右下（チャット欄に重ならない） */
       bottom: 14px;
       z-index: 12;
       width: 40px;
@@ -782,7 +782,7 @@
 
     .float-cancel {
       position: absolute;
-      left: calc(62% - 96px);
+      left: calc(38% - 64px); /* マイクボタンを出さないので同じ位置に置く */
       bottom: 17px;
       z-index: 12;
       background: rgba(13, 17, 23, 0.85);
@@ -796,7 +796,7 @@
 
     /* Echo Show 5 等の小型横長画面では左ペイン右下にコンパクトなマイクアイコン配置 */
     @media (max-width: 820px) and (max-height: 430px) {
-      .talk-btn { display: inline-flex; }
+      /* マイクボタンは出さない（ウェイクワードか立ち絵タップで起動する） */
       body.mode-recording .float-cancel,
       body.mode-thinking .float-cancel { display: inline-flex; }
       .kbd-toggle { display: inline-flex; }
@@ -805,7 +805,6 @@
       body.show-text-bar .talk-btn,
       body.show-text-bar .float-cancel { display: none; }
       .bubble-actions { display: none; }
-      .chat-scroll { padding-bottom: 48px; }
     }
 
     /* スマホ縦画面向けレスポンシブ（iPhone ノッチ / ホームバー対応） */
