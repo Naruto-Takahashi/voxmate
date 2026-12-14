@@ -19,7 +19,8 @@ import android.webkit.WebViewClient;
 
 /** Full-screen kiosk wrapper around VoxMate's web UI, served from the Mac over adb reverse. */
 public class MainActivity extends Activity {
-    private static final String URL = "http://localhost:8000";
+    // micgain: Echo Show 5 のマイクは小さく、等倍だと発話検出のしきい値に届かないため 4 倍にする
+    private static final String URL = "http://localhost:8000/?micgain=4";
     private static final int MIC_REQUEST = 1;
     private static final long RETRY_MS = 3000;
 

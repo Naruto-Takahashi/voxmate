@@ -2403,6 +2403,9 @@
       kwsWs = ws;
     }
 
+    // ?micgain=4 のように URL で指定（1〜10 倍）。既定は等倍
+    const micGain = Math.min(10, Math.max(1, parseFloat(new URLSearchParams(location.search).get("micgain")) || 1));
+
     async function startHandsfree() {
       if (hfActive) return;
       try {
@@ -2445,13 +2448,16 @@
           if (kwsEnabled && kwsWs && kwsWs.readyState === WebSocket.OPEN && now > followUpUntil) {
             kwsWs.send(downsampleTo16kInt16(input, sr).buffer);
           }
+          // マイクが小さい端末（Echo Show 5 など）向けのソフトウェア増幅。VAD と Whisper への送信音声に適用する
+          const copy = new Float32Array(input.length);
           let sum = 0;
-          for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+          for (let i = 0; i < input.length; i++) {
+            const v = Math.max(-1, Math.min(1, input[i] * micGain));
+            copy[i] = v;
+            sum += v * v;
+          }
           const rms = Math.sqrt(sum / input.length);
           const threshold = Math.max(0.014, noiseFloor * 2.8);
-
-          const copy = new Float32Array(input.length);
-          copy.set(input);
 
           if (!speechActive) {
             noiseFloor = Math.min(0.035, Math.max(0.004, noiseFloor * 0.94 + rms * 0.06));
