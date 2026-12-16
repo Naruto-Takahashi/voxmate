@@ -82,3 +82,21 @@ body.light-theme #settingsSheet #resetBtn.danger-btn { color: #b63734; border-co
 .echo .settings-page[data-section="voice"] { gap: 6px; }
 /* 下の方のキャラを選んでも、現在の声と試聴ボタンが見えるようにする */
 .echo .voice-now { position: sticky; top: 0; z-index: 1; background: color-mix(in srgb, var(--panel) 70%, var(--ink) 8%); backdrop-filter: blur(12px); }
+
+/* 画面: ナイトモード（オフ / オン / 夜だけ） */
+.night-setting { display: flex; flex-direction: column; gap: 4px; padding: 0; }
+.echo .settings-page[data-section="display"] { gap: 8px; }
+.night-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.night-head > span { font-size: 18px; font-weight: 700; color: var(--ink); }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--track); }
+.seg button {
+  min-height: 36px; min-width: 64px; padding: 0 12px; border: 0; border-radius: 9px; cursor: pointer;
+  background: transparent; color: var(--muted); font: inherit; font-size: 15px; font-weight: 700;
+}
+.seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
+.night-hours { display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: var(--muted); font-size: 15px; }
+.night-hours[hidden] { display: none; }
+.night-hours select {
+  min-height: 38px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums;
+}

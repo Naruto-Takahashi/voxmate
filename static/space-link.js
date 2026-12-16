@@ -54,8 +54,18 @@
     try {
       const card = await fetchCard(entry.connection);
       if (requested === generation) drawHome(card, entry);
-    } catch {
-      if (requested === generation && !home.hidden) home.classList.add("stale");
+    } catch (error) {
+      if (requested === generation && !home.hidden) {
+        home.classList.add("stale");
+        // まだ一度も読めていないときは「読み込み中」のままにせず、理由と再試行を出す
+        const waiting = home.querySelector("li.space-waiting");
+        if (waiting && window.VoxState) {
+          waiting.replaceChildren(window.VoxState.note("error", error.message || "Museに接続できませんでした", () => {
+            waiting.replaceChildren(window.VoxState.note("loading", "読み込んでいます…"));
+            refreshCard();
+          }));
+        }
+      }
     } finally {
       refreshing = false;
     }
@@ -123,7 +133,11 @@
     rail.hidden = true;
     home.classList.add("loading");
     renderCard(home, {title: after.title, items: [], actions: []});
-    home.querySelector("li")?.replaceChildren("読み込み中…");
+    const waiting = home.querySelector("li");
+    if (waiting) {
+      waiting.className = "space-waiting";
+      waiting.replaceChildren(window.VoxState ? window.VoxState.note("loading", "読み込んでいます…") : "読み込み中…");
+    }
     refreshCard().finally(() => home.classList.remove("loading"));
   }
 

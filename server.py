@@ -378,6 +378,22 @@ async def _timer_watcher_loop() -> None:
         await asyncio.sleep(1.0)
 
 
+_CJK_END = re.compile(r"[\u3000-\u30ff\uff00-\uffef\u4e00-\u9fff]$")
+
+
+def join_reply_parts(parts: list[str]) -> str:
+    """文ごとの返答をつなぐ。日本語の文末の後には空白を入れない。"""
+    out = ""
+    for part in parts:
+        text = part.strip()
+        if not text:
+            continue
+        if out and not _CJK_END.search(out):
+            out += " "
+        out += text
+    return out
+
+
 def _append_shared_history(user_text: str, ai_text: str) -> None:
     if user_text:
         shared_state["history"].append({"role": "user", "text": user_text})
@@ -1670,7 +1686,7 @@ async def _stream_reply_events(
             ev_out["expr"] = s_expr
         yield (json.dumps(ev_out, ensure_ascii=False) + "\n").encode("utf-8")
 
-    _append_shared_history(user_text, " ".join(full_reply_parts))
+    _append_shared_history(user_text, join_reply_parts(full_reply_parts))
 
     yield (
         json.dumps(

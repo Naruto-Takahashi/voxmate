@@ -2,11 +2,12 @@ function createPreferences(speaker, local, session) {
   const actions = ['timerRing','dockAddTaskBtn','lightRing','acRing','dockChatBtn'];
   const defaults = {
     speakerId:speaker, speed:1.12, volume:.5, alarmVolume:1, night:false,
+    nightAuto:false, nightStart:1320, nightEnd:360,
     silent:false, handsfree:false, wakeVoice:true, standbyTheme:'dark',
     side:'right', size:125, sky:true, shortcuts:actions, motion:1, mouth:1, emotion:1
   };
   const ranges = {speakerId:[0,999999],speed:[.8,1.5],volume:[.1,1],alarmVolume:[.2,1.5],
-    size:[100,135], motion:[0,2], mouth:[0,2], emotion:[0,2]};
+    size:[100,135], motion:[0,2], mouth:[0,2], emotion:[0,2], nightStart:[0,1439], nightEnd:[0,1439]};
   const choices = {side:['left','right'], standbyTheme:['dark','light']};
   const keys = Object.keys(defaults);
   const custom = keys.slice(keys.indexOf('side'));
