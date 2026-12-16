@@ -453,9 +453,8 @@
     .rig-pupil-mask { position: absolute; inset: 0; -webkit-mask-image: url(/static/rig/whitecul/eye-whites.webp); mask-image: url(/static/rig/whitecul/eye-whites.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
     .rig-pupils { animation: rigGaze 8s ease-in-out infinite; }
     @keyframes rigGaze { 0%, 20%, 68%, 100% { transform: translateX(0); } 32%, 48% { transform: translateX(0.55%); } 80%, 90% { transform: translateX(-0.45%); } }
-    .rig-open-eyes { position: absolute; inset: 0; transform-origin: 50% 15.8%; transition: transform 150ms ease-out; }
+    .rig-open-eyes { position: absolute; inset: 0; }
     .rig-eye-closed { opacity: 0; }
-    .avatar-rig.blink-narrow .rig-open-eyes { transform: scaleY(.3); transition-duration: 100ms; }
     .avatar-rig.blinking .rig-open-eyes { opacity: 0; }
     .avatar-rig.blinking .rig-eye-closed { opacity: 1; }
     .avatar-rig.expression-hold .rig-normal-feature { visibility: hidden; }
@@ -473,7 +472,6 @@
     @keyframes rigSparklePulse { 0%, 100% { transform: scale(.94); opacity: .78; } 50% { transform: scale(1.06); opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
       .avatar-rig, .rig-arm-left, .rig-arm-right, .rig-head, .rig-pupils, .rig-sweat, .rig-sparkle { animation: none !important; }
-      .rig-open-eyes { transition: none !important; }
     }
 
     /* オーバーレイシート（設定＆履歴） */
@@ -1332,7 +1330,6 @@
     const rigMouth = document.getElementById("rigMouth");
     const rigExpr = document.getElementById("rigExpr");
     let rigActive = false;
-    let rigBlinkTimers = [];
     let rigHairRaf = 0;
     let rigLastMotionAt = 0;
     let rigLaggedHead = 0;
@@ -1478,20 +1475,6 @@
       }
     }
 
-    function clearRigBlink() {
-      rigBlinkTimers.forEach(clearTimeout);
-      rigBlinkTimers = [];
-      avatarRig.classList.remove("blinking", "blink-narrow");
-    }
-
-    function triggerRigBlink() {
-      clearRigBlink();
-      avatarRig.classList.add("blink-narrow");
-      rigBlinkTimers.push(setTimeout(() => avatarRig.classList.add("blinking"), 90));
-      rigBlinkTimers.push(setTimeout(() => avatarRig.classList.remove("blinking"), 140));
-      rigBlinkTimers.push(setTimeout(() => avatarRig.classList.remove("blink-narrow"), 200));
-    }
-
     function resetRigHair() {
       rigFrontHair.style.setProperty("--hair-lag-top", "0deg");
       rigFrontHairMid.style.setProperty("--hair-lag-mid", "0deg");
@@ -1540,32 +1523,30 @@
 
     document.addEventListener("visibilitychange", () => { if (!document.hidden) startRigHair(); });
 
-    function applyRigExpression(expr, prevExpr = "") {
+    function applyRigExpression(expr) {
       const base = expr.replace(/_c$/, "");
       avatarRig.classList.toggle("manpu-sweat", base === "troubled" || base === "pale");
       avatarRig.classList.toggle("manpu-sparkle", base === "happy");
       if (expr === "idle") {
-        if (prevExpr !== "blink") clearRigBlink();
-        avatarRig.classList.remove("expression-hold");
+        avatarRig.classList.remove("blinking", "expression-hold");
         rigExpr.hidden = true;
         setRigMouth("closed");
         return;
       }
       if (expr === "blink") {
         avatarRig.classList.remove("expression-hold");
+        avatarRig.classList.add("blinking");
         rigExpr.hidden = true;
         setRigMouth("closed");
-        triggerRigBlink();
         return;
       }
       if (expr === "speak" || expr.startsWith("speak_")) {
-        clearRigBlink();
-        avatarRig.classList.remove("expression-hold");
+        avatarRig.classList.remove("blinking", "expression-hold");
         rigExpr.hidden = true;
         setRigMouth(expr === "speak" ? "a" : expr.slice(6));
         return;
       }
-      clearRigBlink();
+      avatarRig.classList.remove("blinking");
       avatarRig.classList.add("expression-hold");
       rigExpr.hidden = false;
       rigExpr.src = `/static/rig/whitecul/features-${expr}.webp`;
@@ -1577,10 +1558,9 @@
         exprHoldTimer = null;
       }
       if (!exprUrls[expr] || currentExpr === expr) return;
-      const prevExpr = currentExpr;
       currentExpr = expr;
       if (rigActive) {
-        applyRigExpression(expr, prevExpr);
+        applyRigExpression(expr);
       } else {
         portraitImg.src = exprUrls[expr];
       }
