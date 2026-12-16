@@ -19,3 +19,7 @@ chat_workspace/
 data/
 .env
 .DS_Store
+
+# Local prototype server and runtime caches
+preview/
+.cache/

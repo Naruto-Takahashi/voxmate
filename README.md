@@ -190,6 +190,15 @@ SWITCHBOT_SECRET="your_secret"
 ./tools/sb devices --refresh
 ```
 
+### Muse Space をホームに表示（`/connect`）
+
+Muse バックエンドでは、自分の Muse Space の情報をホーム右側のカードとして表示できます。追加と解除は PC のブラウザで `/connect` を開いて行い、Echo 側では「設定 → Muse連携」で表示するカードを切り替えます。
+
+1. `/connect` で対象の Space と表示したい内容を入力し、生成された依頼文を Muse に送ります。Muse が Space にサーバーアクション `voxmateCard`（操作ボタンを使う場合は `voxmateRun` も）を追加します。
+2. Muse が返した接続情報を貼り付けて接続テストを行い、Echo の実寸プレビューを確認して登録します。操作ボタンは個別に許可したものだけが表示されます。
+
+接続設定は `space-settings.json` に保存され、Echo と PC で共有されます。書き込み API は同じオリジンからの要求だけを受け付けます。Echo に案内する URL は Tailscale Serve の公開先から自動で求め、`VOXMATE_CONNECT_URL` で上書きできます。
+
 ### ワークスペース・秘書機能の拡張 (`VOXMATE.md`)
 
 `VOXMATE_WORKDIR`（デフォルト: `./chat_workspace`）内に `VOXMATE.md` や `MEMORY.md` を置くと、音声会話のシステムプロンプトへ自動的に組み込まれます。
@@ -205,11 +214,12 @@ SWITCHBOT_SECRET="your_secret"
 | `MUSEGADGET_STATE_DIR` | `~/.local/share/voxmate/muse` | Muse のペアリング情報とソケットの保存先 |
 | `MUSEGADGET_SOCKET` | 上記の `service.sock` | Muse 会話サービスのソケット |
 | `VOXMATE_MUSE_SESSION` | （空：メインチャット） | 指定した名前のサイドチャットへ送る。名前は決まった UUID に変換される（UUID を直接指定も可）。未作成なら最初のメッセージで作られる |
+| `VOXMATE_CONNECT_URL` | （自動：Tailscale Serve の公開先） | Echo の「Muse連携」に案内する接続ページのベース URL（例: `https://host.example.ts.net`） |
 | `VOXMATE_WORKDIR` | `./chat_workspace` | エージェントの作業ディレクトリ（`VOXMATE.md` 等を配置） |
 | `AGY_MODEL` | `gemini-4-carbon-low` | `agy` 利用時の初期モデル |
 | `CLAUDE_MODEL` | `""` | `claude` 利用時のモデル指定 |
 | `VOICEVOX_URL` | `http://127.0.0.1:50021` | VOICEVOX Engine の URL |
-| `VOICEVOX_SPEAKER` | `3` | デフォルトキャラクター ID（`3`: ずんだもん） |
+| `VOICEVOX_SPEAKER` | `23` | デフォルトキャラクター ID（`23` は WhiteCUL、`3` はずんだもん） |
 | `SWITCHBOT_ENV_FILE` | `.env` | SwitchBot 認証情報ファイルパス |
 | `SWITCHBOT_CACHE_FILE` | `.cache/switchbot-devices.json` | SwitchBot デバイスキャッシュパス |
 
