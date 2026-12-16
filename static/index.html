@@ -435,6 +435,11 @@
       height: 125%;
       bottom: -10%;
     }
+    .avatar-rig.rig-char-zundamon {
+      aspect-ratio: 541 / 797;
+      height: 118%;
+      bottom: -8%;
+    }
     .avatar-rig[hidden] { display: none; }
     @keyframes rigBreathe {
       0%, 100% { transform: scale(1, 1) translateY(0); }
@@ -446,18 +451,25 @@
     .rig-back-hair-tips { transform-origin: 50% 34%; transform: translateX(var(--back-hair-tips-x, 0px)) rotate(var(--back-hair-tips-rot, 0deg)); -webkit-mask-image: linear-gradient(to bottom, transparent 32%, #000 40%); mask-image: linear-gradient(to bottom, transparent 32%, #000 40%); will-change: transform; }
     .rig-char-tsumugi .rig-back-hair { transform-origin: 65% 15%; }
     .rig-char-tsumugi .rig-back-hair-tips { transform-origin: 65% 34%; }
+    .rig-char-zundamon .rig-back-hair { transform-origin: 48% 22%; }
+    .rig-char-zundamon .rig-back-hair-tips { display: none; }
     .rig-arm-left { transform-origin: 68% 27%; animation: rigArmLeft 4.6s ease-in-out infinite; }
     .rig-arm-right { transform-origin: 32% 27%; animation: rigArmRight 4.6s ease-in-out infinite; }
     .rig-char-tsumugi .rig-arm-left { transform-origin: 63% 31%; }
     .rig-char-tsumugi .rig-arm-right { transform-origin: 36% 31%; }
+    .rig-char-zundamon .rig-arm-left { transform-origin: 58% 36%; }
+    .rig-char-zundamon .rig-arm-right { transform-origin: 39% 36%; }
     @keyframes rigArmLeft { 50% { transform: rotate(1.1deg); } }
     @keyframes rigArmRight { 50% { transform: rotate(-1.1deg); } }
     .rig-body-original { clip-path: polygon(38% 22.5%, 63% 22.5%, 66% 28%, 75% 32%, 100% 32%, 100% 100%, 0 100%, 0 32%, 25% 32%, 34% 28%); }
     .rig-char-tsumugi .rig-body-original { clip-path: polygon(35% 24.5%, 62% 24.5%, 66% 30%, 76% 34%, 100% 34%, 100% 100%, 0 100%, 0 34%, 25% 34%, 31% 30%); }
+    .rig-char-zundamon .rig-body-original { clip-path: polygon(36% 28%, 58% 28%, 64% 32%, 100% 32%, 100% 100%, 0 100%, 0 32%, 30% 32%); }
     .rig-face-layer { clip-path: polygon(0 0, 100% 0, 100% 21%, 63% 21%, 57% 23%, 49% 24%, 43% 23.7%, 37% 22.3%, 0 21%); }
     .rig-char-tsumugi .rig-face-layer { clip-path: polygon(0 0, 100% 0, 100% 21%, 62% 23%, 55% 25.2%, 46% 26.2%, 40% 25.5%, 34% 23%, 0 21%); }
+    .rig-char-zundamon .rig-face-layer { clip-path: polygon(0 0, 100% 0, 100% 26%, 60% 28%, 48% 29.5%, 38% 28%, 0 26%); }
     .rig-head { position: absolute; inset: 0; transform-origin: 50% 24.5%; animation: rigHeadTurn 5.4s ease-in-out infinite; }
     .rig-char-tsumugi .rig-head { transform-origin: 48% 25%; }
+    .rig-char-zundamon .rig-head { transform-origin: 48% 30%; }
     @keyframes rigHeadTurn { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
     body.mode-thinking .avatar-rig { animation: none; }
     body.mode-thinking .rig-head { animation: rigThinkHead 4s ease-in-out infinite; }
@@ -488,7 +500,15 @@
     .rig-char-whitecul .rig-open-eyes,
     .rig-char-whitecul .rig-eye-closed,
     .rig-char-whitecul .rig-brows,
-    .rig-char-whitecul #rigExpr { z-index: 3; }
+    .rig-char-whitecul #rigExpr,
+    .rig-char-tsumugi .rig-open-eyes,
+    .rig-char-tsumugi .rig-eye-closed,
+    .rig-char-tsumugi .rig-brows,
+    .rig-char-tsumugi #rigExpr,
+    .rig-char-zundamon .rig-open-eyes,
+    .rig-char-zundamon .rig-eye-closed,
+    .rig-char-zundamon .rig-brows,
+    .rig-char-zundamon #rigExpr { z-index: 3; }
     .rig-manpu { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
     .rig-sweat, .rig-sparkle, .rig-anger, .rig-gloom, .rig-shy-mark { position: absolute; opacity: 0; transition: opacity 0.2s ease; }
     .rig-sweat { left: 66%; top: 10%; width: 12%; height: 10%; }
@@ -1402,7 +1422,42 @@
           playful: ["arm-left", "arm-right-palm"],
         },
       },
-      "春日部つむぎ": { dir: "/static/rig/tsumugi", cls: "rig-char-tsumugi", mouthAOrigin: "48% 21.5%", mouthAScale: "0.92" },
+      "ずんだもん": {
+        dir: "/static/rig/zundamon",
+        cls: "rig-char-zundamon",
+        mouthAOrigin: "45% 27%",
+        mouthAScale: "0.95",
+        separatedExpr: true,
+        arms: {
+          happy: ["arm-left-raise", "arm-right-raise"],
+          surprised: ["arm-left-raise", "arm-right-raise"],
+          think: ["arm-left-chin", "arm-right-waist"],
+          angry: ["arm-left", "arm-right-point"],
+          shy: ["arm-left-mouth", "arm-right-waist"],
+          troubled: ["arm-left-mouth", "arm-right-waist"],
+          sad: ["arm-left-mouth", "arm-right-waist"],
+          pale: ["arm-left-mouth", "arm-right-waist"],
+          playful: ["arm-left", "arm-right-point"],
+        },
+      },
+      "春日部つむぎ": {
+        dir: "/static/rig/tsumugi",
+        cls: "rig-char-tsumugi",
+        mouthAOrigin: "48% 21.5%",
+        mouthAScale: "0.92",
+        separatedExpr: true,
+        arms: {
+          happy: ["arm-left-peace", "arm-right-peace"],
+          surprised: ["arm-left-peace", "arm-right-peace"],
+          think: ["arm-left", "arm-right-point"],
+          angry: ["arm-left", "arm-right-point"],
+          shy: ["arm-left-mouth", "arm-right"],
+          troubled: ["arm-left-mouth", "arm-right"],
+          sad: ["arm-left-mouth", "arm-right"],
+          pale: ["arm-left-mouth", "arm-right"],
+          playful: ["arm-left", "arm-right-peace"],
+        },
+      },
     };
     let activeRigCfg = null;
     let activeRigDir = "/static/rig/whitecul";
@@ -1845,7 +1900,7 @@
       rigActive = Boolean(rigCfg);
       if (rigActive) {
         activeRigDir = rigCfg.dir;
-        avatarRig.classList.remove("rig-char-whitecul", "rig-char-tsumugi", "rig-sep-expr");
+        avatarRig.classList.remove("rig-char-whitecul", "rig-char-tsumugi", "rig-char-zundamon", "rig-sep-expr");
         avatarRig.classList.add(rigCfg.cls);
         if (rigCfg.separatedExpr) avatarRig.classList.add("rig-sep-expr");
         avatarRig.style.setProperty("--rig-eye-mask", `url(${activeRigDir}/eye-whites.webp)`);
@@ -1874,9 +1929,10 @@
           "mouth-closed", "mouth-a", "mouth-i", "mouth-u", "mouth-e", "mouth-o",
         ];
         if (rigCfg.separatedExpr) {
+          const armExtras = new Set(Object.values(rigCfg.arms || {}).flat());
           preloadParts.push(
-            "arm-left-palm", "arm-left-back", "arm-right-palm", "arm-right-back", "arm-right-point",
-            "expr-face-think", "expr-face-happy", "expr-face-troubled", "expr-face-surprised",
+            ...armExtras,
+            "expr-face-happy", "expr-face-troubled", "expr-face-surprised",
             "expr-face-shy", "expr-face-angry", "expr-face-sad", "expr-face-pale", "expr-face-playful",
             "expr-mouth-think", "expr-mouth-happy", "expr-mouth-happy_c",
             "expr-mouth-troubled", "expr-mouth-troubled_c", "expr-mouth-surprised", "expr-mouth-surprised_c",
@@ -3969,6 +4025,51 @@
         dialogueSheet.inert = true;
       }
       window.voxCloseDialogue = closeDialogue;
+      function attachSwipeClose(el, onClose) {
+        if (!el) return;
+        let startX = 0, startY = 0, startT = 0, lastX = 0, lastT = 0, active = false, locked = false;
+        el.addEventListener("pointerdown", (e) => {
+          if (!el.classList.contains("open") || e.target.closest("input, select, button, textarea, a")) return;
+          startX = lastX = e.clientX;
+          startY = e.clientY;
+          startT = lastT = performance.now();
+          active = true;
+          locked = false;
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (!active) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!locked) {
+            if (Math.hypot(dx, dy) < 12) return;
+            if (dx <= 0 || Math.abs(dx) < Math.abs(dy) * 1.4) { active = false; return; }
+            locked = true;
+            el.style.transition = "none";
+          }
+          const clamped = Math.max(0, dx);
+          el.style.transform = `translateX(${clamped}px)`;
+          lastX = e.clientX;
+          lastT = performance.now();
+        });
+        const finish = (e) => {
+          if (!active) return;
+          active = false;
+          if (!locked) return;
+          const dx = Math.max(0, e.clientX - startX);
+          const dt = Math.max(1, performance.now() - lastT);
+          const vx = (e.clientX - lastX) / dt;
+          el.style.transition = "";
+          el.style.transform = "";
+          if (dx > 85 || vx > 0.35) onClose();
+        };
+        el.addEventListener("pointerup", finish);
+        el.addEventListener("pointercancel", finish);
+      }
+      attachSwipeClose(dialogueSheet, () => {
+        closeDialogue();
+        if (!settingsSheet?.classList.contains("open")) backdrop?.classList.remove("open");
+      });
+      attachSwipeClose(settingsSheet, () => window.voxCloseSheets?.());
       historyOpenBtn?.addEventListener("click", openDialogue);
       dockChatBtn?.addEventListener("click", () => {
         openDialogue();
