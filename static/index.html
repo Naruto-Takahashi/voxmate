@@ -339,8 +339,8 @@
       transform: rotate(-1.5deg);
     }
 
-    .portrait-img.anim-tilt { animation: listenTilt .85s ease-in-out !important; }
-    .portrait-img.anim-startle { animation: startle .52s ease-out !important; }
+    .portrait-img.anim-tilt, .avatar-rig.anim-tilt { animation: listenTilt .85s ease-in-out !important; }
+    .portrait-img.anim-startle, .avatar-rig.anim-startle { animation: startle .52s ease-out !important; }
     @keyframes listenTilt {
       40%, 58% { transform: translateX(2px) rotate(2deg); }
     }
@@ -349,7 +349,7 @@
       54% { transform: translateY(1px); }
     }
 
-    .portrait-img.anim-hop {
+    .portrait-img.anim-hop, .avatar-rig.anim-hop {
       animation: happyHop 0.56s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
@@ -361,7 +361,7 @@
       100% { transform: translateY(0) scale(1, 1); }
     }
 
-    .portrait-img.anim-nod {
+    .portrait-img.anim-nod, .avatar-rig.anim-nod {
       animation: listenNod 0.36s ease-in-out !important;
     }
 
@@ -371,7 +371,7 @@
       100% { transform: translateY(0) scale(1, 1); }
     }
 
-    .portrait-img.anim-playful {
+    .portrait-img.anim-playful, .avatar-rig.anim-playful {
       animation: playfulTilt 0.54s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
@@ -382,7 +382,7 @@
       100% { transform: translateY(0) rotate(0deg); }
     }
 
-    .portrait-img.anim-shy {
+    .portrait-img.anim-shy, .avatar-rig.anim-shy {
       animation: shySway 0.72s ease-in-out !important;
     }
 
@@ -392,7 +392,7 @@
       70% { transform: rotate(1.1deg) translateY(0.5px); }
     }
 
-    .portrait-img.anim-droop {
+    .portrait-img.anim-droop, .avatar-rig.anim-droop {
       animation: sadDroop 0.78s ease-in-out !important;
     }
 
@@ -401,7 +401,7 @@
       45% { transform: translateY(4px) scale(1.006, 0.992); }
     }
 
-    .portrait-img.anim-shake {
+    .portrait-img.anim-shake, .avatar-rig.anim-shake {
       animation: angryShake 0.38s ease-in-out !important;
     }
 
@@ -412,10 +412,68 @@
       80% { transform: translateX(-1px); }
     }
 
-    body.mode-recording .portrait-img {
+    body.mode-recording .portrait-img, body.mode-recording .avatar-rig {
       animation: none;
       transform: rotate(1.3deg) translateY(-1px);
       filter: none;
+    }
+
+    .avatar-rig {
+      position: relative;
+      height: 117%;
+      aspect-ratio: 541 / 1005;
+      max-width: 100%;
+      bottom: -14%;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+      transition: opacity 0.2s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+      transform-origin: bottom center;
+      pointer-events: none;
+      animation: rigBreathe 4.2s infinite linear;
+    }
+    .avatar-rig[hidden] { display: none; }
+    @keyframes rigBreathe {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      40% { transform: scale(0.995, 1.008) translateY(-1.5px); }
+    }
+    .rig-character { position: relative; width: 100%; height: 100%; }
+    .rig-character img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .rig-back-hair { transform-origin: 50% 15%; transform: translateX(var(--back-hair-x, 0px)) rotate(var(--back-hair-rot, 0deg)); will-change: transform; }
+    .rig-arm-left { transform-origin: 68% 27%; animation: rigArmLeft 4.6s ease-in-out infinite; }
+    .rig-arm-right { transform-origin: 32% 27%; animation: rigArmRight 4.6s ease-in-out infinite; }
+    @keyframes rigArmLeft { 50% { transform: rotate(1.1deg); } }
+    @keyframes rigArmRight { 50% { transform: rotate(-1.1deg); } }
+    .rig-body-original { clip-path: polygon(43% 23.5%, 58% 23.5%, 60% 28%, 67% 32%, 100% 32%, 100% 100%, 0 100%, 0 32%, 33% 32%, 40% 28%); }
+    .rig-face-layer { clip-path: polygon(0 0, 100% 0, 100% 21%, 63% 21%, 57% 23%, 49% 24%, 43% 23.7%, 37% 22.3%, 0 21%); }
+    .rig-head { position: absolute; inset: 0; transform-origin: 50% 24.5%; animation: rigHeadTurn 5.4s ease-in-out infinite; }
+    @keyframes rigHeadTurn { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+    body.mode-thinking .avatar-rig { animation: none; }
+    body.mode-thinking .rig-head { animation: rigThinkHead 4s ease-in-out infinite; }
+    @keyframes rigThinkHead { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.2deg); } }
+    body.mode-thinking .rig-pupils { animation: none; transform: translate(1px, -2.5px); }
+    .rig-pupil-mask { position: absolute; inset: 0; -webkit-mask-image: url(/static/rig/whitecul/eye-whites.webp); mask-image: url(/static/rig/whitecul/eye-whites.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+    .rig-pupils { animation: rigGaze 8s ease-in-out infinite; }
+    @keyframes rigGaze { 0%, 20%, 68%, 100% { transform: translateX(0); } 32%, 48% { transform: translateX(0.55%); } 80%, 90% { transform: translateX(-0.45%); } }
+    .rig-open-eyes { position: absolute; inset: 0; transform-origin: 50% 15.8%; transition: transform 150ms ease-out; }
+    .rig-eye-closed { opacity: 0; }
+    .avatar-rig.blink-narrow .rig-open-eyes { transform: scaleY(.3); transition-duration: 100ms; }
+    .avatar-rig.blinking .rig-open-eyes { opacity: 0; }
+    .avatar-rig.blinking .rig-eye-closed { opacity: 1; }
+    .avatar-rig.expression-hold .rig-normal-feature { visibility: hidden; }
+    #rigMouth[data-shape="a"] { transform-origin: 49% 21.5%; transform: scale(.84); }
+    .rig-front-hair { transform-origin: 50% 6%; transform: translateY(-.1%) rotate(var(--hair-lag-top, 0deg)); will-change: transform; }
+    .rig-front-hair-mid { transform-origin: 50% 10%; transform: translateY(-.1%) rotate(var(--hair-lag-mid, 0deg)); -webkit-mask-image: linear-gradient(to bottom, transparent 13%, #000 17%); mask-image: linear-gradient(to bottom, transparent 13%, #000 17%); will-change: transform; }
+    .rig-front-hair-tips { transform-origin: 50% 14%; transform: translateY(-.1%) translateX(var(--hair-tip-x, 0px)) rotate(var(--hair-lag-tips, 0deg)); -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 24%); mask-image: linear-gradient(to bottom, transparent 20%, #000 24%); will-change: transform; }
+    .rig-manpu { position: absolute; inset: 0; pointer-events: none; }
+    .rig-sweat, .rig-sparkle { position: absolute; opacity: 0; transition: opacity 0.2s ease; }
+    .rig-sweat { left: 66%; top: 10%; width: 12%; height: 10%; }
+    .rig-sparkle { left: 26%; top: 7%; width: 48%; height: 18%; }
+    .avatar-rig.manpu-sweat .rig-sweat { opacity: 1; animation: rigSweatDrop 1.2s ease-in-out infinite; }
+    .avatar-rig.manpu-sparkle .rig-sparkle { opacity: 1; animation: rigSparklePulse 1.4s ease-in-out infinite; }
+    @keyframes rigSweatDrop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+    @keyframes rigSparklePulse { 0%, 100% { transform: scale(.94); opacity: .78; } 50% { transform: scale(1.06); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .avatar-rig, .rig-arm-left, .rig-arm-right, .rig-head, .rig-pupils, .rig-sweat, .rig-sparkle { animation: none !important; }
+      .rig-open-eyes { transition: none !important; }
     }
 
     /* オーバーレイシート（設定＆履歴） */
@@ -671,6 +729,11 @@
         bottom: 0;
         object-position: center bottom;
       }
+      .avatar-rig {
+        height: 108%;
+        max-height: none;
+        bottom: -4%;
+      }
       .left-pane {
         padding: 8px 16px max(16px, calc(env(safe-area-inset-bottom) + 10px));
       }
@@ -720,6 +783,11 @@
         max-height: min(760px, 95%);
         max-width: 100%;
         bottom: 0;
+      }
+      body:not(.preview-frame) .avatar-rig {
+        height: min(820px, 102%);
+        max-width: 100%;
+        bottom: -4%;
       }
     }
     .alarm-overlay {
@@ -1018,6 +1086,39 @@
       <section id="rightPane" class="right-pane" aria-label="WhiteCULをタップして話す">
         <div class="stage-signal" aria-hidden="true" hidden><i class="wave-bar"></i><i class="wave-bar"></i><i class="wave-bar"></i><i class="wave-bar"></i><i class="wave-bar"></i></div>
         <img id="portraitImg" class="portrait-img" src="/api/character/23/portrait?expr=idle&v=ahiru12" alt="キャラクター立ち絵" />
+        <div id="avatarRig" class="avatar-rig" hidden aria-hidden="true">
+          <div class="rig-character">
+            <img class="rig-back-hair" src="/static/rig/whitecul/back-hair.webp" alt="" />
+            <img class="rig-body-original" src="/static/rig/whitecul/base-no-arms.webp" alt="" />
+            <img class="rig-arm-left" src="/static/rig/whitecul/arm-left.webp" alt="" />
+            <img class="rig-arm-right" src="/static/rig/whitecul/arm-right.webp" alt="" />
+            <div class="rig-head">
+              <img class="rig-face-layer" src="/static/rig/whitecul/face.webp" alt="" />
+              <span class="rig-open-eyes rig-normal-feature">
+                <img src="/static/rig/whitecul/eye-whites.webp" alt="" />
+                <span class="rig-pupil-mask"><img class="rig-pupils" src="/static/rig/whitecul/eye-pupils.webp" alt="" /></span>
+              </span>
+              <img class="rig-eye-closed rig-normal-feature" src="/static/rig/whitecul/eyes-closed.webp" alt="" />
+              <img class="rig-normal-feature" src="/static/rig/whitecul/brows.webp" alt="" />
+              <img class="rig-normal-feature" id="rigMouth" src="/static/rig/whitecul/mouth-closed.webp" alt="" />
+              <img id="rigExpr" alt="" hidden />
+              <img class="rig-front-hair" src="/static/rig/whitecul/hair.webp" alt="" />
+              <img class="rig-front-hair-mid" src="/static/rig/whitecul/hair.webp" alt="" />
+              <img class="rig-front-hair-tips" src="/static/rig/whitecul/hair.webp" alt="" />
+              <div class="rig-manpu" aria-hidden="true">
+                <svg class="rig-sweat" viewBox="0 0 48 40" fill="none">
+                  <path d="M14 6C14 6 8 15 8 19a6 6 0 0 0 12 0c0-4-6-13-6-13Z" fill="#7ec8f8" stroke="#396694" stroke-width="2"/>
+                  <path d="M31 12C31 12 27 18 27 21a4 4 0 0 0 8 0c0-3-4-9-4-9Z" fill="#a8dcff" stroke="#396694" stroke-width="1.8"/>
+                </svg>
+                <svg class="rig-sparkle" viewBox="0 0 160 70" fill="none">
+                  <path d="M18 20L21 12L24 20L32 23L24 26L21 34L18 26L10 23Z" fill="#ffe87a" stroke="#d89b1c" stroke-width="1.5"/>
+                  <path d="M138 14L140 8L142 14L148 16L142 18L140 24L138 18L132 16Z" fill="#fff3a8" stroke="#d89b1c" stroke-width="1.3"/>
+                  <path d="M142 48L144 43L146 48L151 50L146 52L144 57L142 52L137 50Z" fill="#ffe87a" stroke="#d89b1c" stroke-width="1.3"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
         <div id="portraitFallback" class="portrait-fallback" aria-hidden="true">
           <div class="portrait-fallback-orb">
             <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
@@ -1222,6 +1323,20 @@
     };
 
     const portraitImg = document.getElementById("portraitImg");
+    const avatarRig = document.getElementById("avatarRig");
+    const rigHead = avatarRig.querySelector(".rig-head");
+    const rigBackHair = avatarRig.querySelector(".rig-back-hair");
+    const rigFrontHair = avatarRig.querySelector(".rig-front-hair");
+    const rigFrontHairMid = avatarRig.querySelector(".rig-front-hair-mid");
+    const rigFrontHairTips = avatarRig.querySelector(".rig-front-hair-tips");
+    const rigMouth = document.getElementById("rigMouth");
+    const rigExpr = document.getElementById("rigExpr");
+    let rigActive = false;
+    let rigBlinkTimers = [];
+    let rigHairRaf = 0;
+    let rigLastMotionAt = 0;
+    let rigLaggedHead = 0;
+    let rigCurrentMouth = "closed";
     const portraitFallback = document.getElementById("portraitFallback");
     const speakerNameEl = document.getElementById("speakerName");
     const speakerStyleEl = document.getElementById("speakerStyle");
@@ -1354,14 +1469,121 @@
       } catch (_) {}
     }
 
+    function setRigMouth(shape) {
+      const next = ["a", "i", "u", "e", "o"].includes(shape) ? shape : "closed";
+      if (next !== rigCurrentMouth) {
+        rigMouth.src = `/static/rig/whitecul/mouth-${next}.webp`;
+        rigMouth.dataset.shape = next;
+        rigCurrentMouth = next;
+      }
+    }
+
+    function clearRigBlink() {
+      rigBlinkTimers.forEach(clearTimeout);
+      rigBlinkTimers = [];
+      avatarRig.classList.remove("blinking", "blink-narrow");
+    }
+
+    function triggerRigBlink() {
+      clearRigBlink();
+      avatarRig.classList.add("blink-narrow");
+      rigBlinkTimers.push(setTimeout(() => avatarRig.classList.add("blinking"), 90));
+      rigBlinkTimers.push(setTimeout(() => avatarRig.classList.remove("blinking"), 140));
+      rigBlinkTimers.push(setTimeout(() => avatarRig.classList.remove("blink-narrow"), 200));
+    }
+
+    function resetRigHair() {
+      rigFrontHair.style.setProperty("--hair-lag-top", "0deg");
+      rigFrontHairMid.style.setProperty("--hair-lag-mid", "0deg");
+      rigFrontHairTips.style.setProperty("--hair-lag-tips", "0deg");
+      rigFrontHairTips.style.setProperty("--hair-tip-x", "0px");
+      rigBackHair.style.setProperty("--back-hair-rot", "0deg");
+      rigBackHair.style.setProperty("--back-hair-x", "0px");
+    }
+
+    function updateRigHair(now) {
+      if (!rigActive || document.hidden || !prefs.motion || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        rigHairRaf = 0;
+        rigLastMotionAt = 0;
+        resetRigHair();
+        return;
+      }
+      const dt = rigLastMotionAt ? Math.min(0.05, (now - rigLastMotionAt) / 1000) : 0;
+      rigLastMotionAt = now;
+      const m = new DOMMatrixReadOnly(getComputedStyle(rigHead).transform);
+      const head = Math.atan2(m.b, m.a) * 180 / Math.PI;
+      if (!dt) rigLaggedHead = head;
+      else rigLaggedHead += (head - rigLaggedHead) * (1 - Math.exp(-dt / 0.22));
+      const lag = Math.max(-0.85, Math.min(0.85, (rigLaggedHead - head) * 0.58));
+      rigFrontHair.style.setProperty("--hair-lag-top", `${(lag * 0.18).toFixed(4)}deg`);
+      rigFrontHairMid.style.setProperty("--hair-lag-mid", `${(lag * 0.52).toFixed(4)}deg`);
+      rigFrontHairTips.style.setProperty("--hair-lag-tips", `${lag.toFixed(4)}deg`);
+      rigFrontHairTips.style.setProperty("--hair-tip-x", `${(lag * -1.2).toFixed(2)}px`);
+      const sway = Math.sin(now / 1200) * 0.5;
+      rigBackHair.style.setProperty("--back-hair-rot", `${(-head * 0.45 + sway).toFixed(4)}deg`);
+      rigBackHair.style.setProperty("--back-hair-x", `${(-head * 0.5).toFixed(2)}px`);
+      rigHairRaf = requestAnimationFrame(updateRigHair);
+    }
+
+    function startRigHair() {
+      if (rigActive && !rigHairRaf && !document.hidden && prefs.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        rigHairRaf = requestAnimationFrame(updateRigHair);
+      }
+    }
+
+    function stopRigHair() {
+      if (rigHairRaf) cancelAnimationFrame(rigHairRaf);
+      rigHairRaf = 0;
+      rigLastMotionAt = 0;
+      resetRigHair();
+    }
+
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) startRigHair(); });
+
+    function applyRigExpression(expr, prevExpr = "") {
+      const base = expr.replace(/_c$/, "");
+      avatarRig.classList.toggle("manpu-sweat", base === "troubled" || base === "pale");
+      avatarRig.classList.toggle("manpu-sparkle", base === "happy");
+      if (expr === "idle") {
+        if (prevExpr !== "blink") clearRigBlink();
+        avatarRig.classList.remove("expression-hold");
+        rigExpr.hidden = true;
+        setRigMouth("closed");
+        return;
+      }
+      if (expr === "blink") {
+        avatarRig.classList.remove("expression-hold");
+        rigExpr.hidden = true;
+        setRigMouth("closed");
+        triggerRigBlink();
+        return;
+      }
+      if (expr === "speak" || expr.startsWith("speak_")) {
+        clearRigBlink();
+        avatarRig.classList.remove("expression-hold");
+        rigExpr.hidden = true;
+        setRigMouth(expr === "speak" ? "a" : expr.slice(6));
+        return;
+      }
+      clearRigBlink();
+      avatarRig.classList.add("expression-hold");
+      rigExpr.hidden = false;
+      rigExpr.src = `/static/rig/whitecul/features-${expr}.webp`;
+    }
+
     function setExpression(expr, keepHold = false) {
       if (!keepHold && exprHoldTimer) {
         clearTimeout(exprHoldTimer);
         exprHoldTimer = null;
       }
       if (!exprUrls[expr] || currentExpr === expr) return;
+      const prevExpr = currentExpr;
       currentExpr = expr;
-      portraitImg.src = exprUrls[expr];
+      if (rigActive) {
+        applyRigExpression(expr, prevExpr);
+      } else {
+        portraitImg.src = exprUrls[expr];
+      }
     }
 
     function holdExpression(expr, durationMs = 1600) {
@@ -1436,11 +1658,12 @@
 
     function triggerPortraitMotion(cls) {
       if (!prefs.motion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      portraitImg.classList.remove("anim-tilt", "anim-startle", "anim-hop", "anim-nod", "anim-playful", "anim-shy", "anim-droop", "anim-shake");
-      void portraitImg.offsetWidth;
-      portraitImg.classList.add(cls);
-      portraitImg.addEventListener("animationend", () => {
-        portraitImg.classList.remove(cls);
+      const target = rigActive ? avatarRig : portraitImg;
+      target.classList.remove("anim-tilt", "anim-startle", "anim-hop", "anim-nod", "anim-playful", "anim-shy", "anim-droop", "anim-shake");
+      void target.offsetWidth;
+      target.classList.add(cls);
+      target.addEventListener("animationend", () => {
+        target.classList.remove(cls);
       }, { once: true });
     }
 
@@ -1502,22 +1725,44 @@
       };
       Object.values(exprUrls).forEach(url => { const im = new Image(); im.src = url; });
       currentExpr = "idle";
-      portraitImg.alt = sp.name;
-      portraitImg.style.display = "";
-      portraitFallback.classList.remove("active");
-      portraitImg.style.opacity = "0";
-      setTimeout(() => {
-        portraitImg.onload = () => {
-          portraitImg.style.display = "";
-          portraitFallback.classList.remove("active");
-          portraitImg.style.opacity = "1";
-        };
-        portraitImg.onerror = () => {
-          portraitImg.style.display = "none";
-          portraitFallback.classList.add("active");
-        };
-        portraitImg.src = exprUrls.idle;
-      }, 90);
+      rigActive = sp.name === "WhiteCUL";
+      if (rigActive) {
+        [
+          "back-hair", "base-no-arms", "arm-left", "arm-right", "face", "hair",
+          "eye-whites", "eye-pupils", "eyes-closed", "brows",
+          "mouth-closed", "mouth-a", "mouth-i", "mouth-u", "mouth-e", "mouth-o",
+          "features-think", "features-happy", "features-happy_c", "features-troubled", "features-troubled_c",
+          "features-surprised", "features-surprised_c", "features-shy", "features-shy_c",
+          "features-angry", "features-angry_c", "features-sad", "features-sad_c",
+          "features-pale", "features-pale_c", "features-playful", "features-playful_c",
+        ].forEach(part => { const im = new Image(); im.src = `/static/rig/whitecul/${part}.webp`; });
+        portraitImg.style.display = "none";
+        avatarRig.hidden = false;
+        avatarRig.setAttribute("aria-hidden", "false");
+        portraitFallback.classList.remove("active");
+        applyRigExpression("idle");
+        startRigHair();
+      } else {
+        stopRigHair();
+        avatarRig.hidden = true;
+        avatarRig.setAttribute("aria-hidden", "true");
+        portraitImg.alt = sp.name;
+        portraitImg.style.display = "";
+        portraitFallback.classList.remove("active");
+        portraitImg.style.opacity = "0";
+        setTimeout(() => {
+          portraitImg.onload = () => {
+            portraitImg.style.display = "";
+            portraitFallback.classList.remove("active");
+            portraitImg.style.opacity = "1";
+          };
+          portraitImg.onerror = () => {
+            portraitImg.style.display = "none";
+            portraitFallback.classList.add("active");
+          };
+          portraitImg.src = exprUrls.idle;
+        }, 90);
+      }
       renderCharGrid();
       prepareCue();
       sendWsConfig();
@@ -2231,10 +2476,20 @@
       angry: "anim-shake", troubled: "anim-tilt",
     };
 
+    // 表情ごとの口の動き。怒り・悲しみ・いたずらは表情の口のまま止め、
+    // 驚きは文の頭だけ大きく開けてから閉じる。それ以外は声に合わせて開け閉めする。
+    const MOUTH_POLICY = { angry: "hold", sad: "hold", playful: "hold", surprised: "burst" };
+    const SURPRISE_OPEN_MS = 650;
+    function mouthPolicy(expr) { return MOUTH_POLICY[expr] || "flap"; }
+
     function finishSpeechFace() {
       if (lipSyncRaf) cancelAnimationFrame(lipSyncRaf);
       lipSyncRaf = null;
       if (callState !== "speaking") return;
+      if (mouthPolicy(currentSentenceExpr) === "hold") {
+        holdExpression(currentSentenceExpr, prefs.emotion === 2 ? 1450 : 900);
+        return;
+      }
       const closed = currentSentenceExpr + "_c";
       if (exprUrls[closed]) holdExpression(closed, prefs.emotion === 2 ? 1450 : 900);
       else setExpression("idle");
@@ -2503,7 +2758,14 @@
           rms = currentRmsEnv[idx] || 0;
         }
         const now = performance.now();
-        if (shapes) {
+        const policy = currentSentenceExpr === "speak" ? "flap" : mouthPolicy(currentSentenceExpr);
+        if (policy !== "flap") {
+          const elapsedMs = (!isIOS && audioCtx)
+            ? Math.max(0, (audioCtx.currentTime - currentPlayStartCtxTime) * 1000)
+            : Math.max(0, (sharedAudioEl.currentTime || 0) * 1000);
+          const closedExpr = exprUrls[`${currentSentenceExpr}_c`] ? `${currentSentenceExpr}_c` : currentSentenceExpr;
+          setExpression(policy === "burst" && elapsedMs > SURPRISE_OPEN_MS ? closedExpr : currentSentenceExpr);
+        } else if (shapes) {
           const elapsedMs = (!isIOS && audioCtx)
             ? Math.max(0, (audioCtx.currentTime - currentPlayStartCtxTime) * 1000)
             : Math.max(0, (sharedAudioEl.currentTime || 0) * 1000);
