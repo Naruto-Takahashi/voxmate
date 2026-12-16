@@ -470,8 +470,8 @@
     .avatar-rig.blinking .rig-eye-closed { opacity: 1; }
     .avatar-rig.expression-hold .rig-normal-feature { visibility: hidden; }
     #rigMouth[data-shape="a"] { transform-origin: var(--rig-mouth-a-origin, 49% 21.5%); transform: scale(var(--rig-mouth-a-scale, .84)); }
-    .rig-front-hair { transform-origin: 50% 6%; transform: translateY(-.1%) rotate(var(--hair-lag-top, 0deg)); will-change: transform; }
-    .rig-front-hair-mid { transform-origin: 50% 10%; transform: translateY(-.1%) rotate(var(--hair-lag-mid, 0deg)); -webkit-mask-image: linear-gradient(to bottom, transparent 13%, #000 17%); mask-image: linear-gradient(to bottom, transparent 13%, #000 17%); will-change: transform; }
+    .rig-front-hair { transform-origin: 50% 6%; transform: translateY(-.1%) rotate(var(--hair-lag-top, 0deg)); -webkit-mask-image: linear-gradient(to bottom, #000 13%, transparent 17%); mask-image: linear-gradient(to bottom, #000 13%, transparent 17%); will-change: transform; }
+    .rig-front-hair-mid { transform-origin: 50% 10%; transform: translateY(-.1%) rotate(var(--hair-lag-mid, 0deg)); -webkit-mask-image: linear-gradient(to bottom, transparent 13%, #000 17%, #000 20%, transparent 24%); mask-image: linear-gradient(to bottom, transparent 13%, #000 17%, #000 20%, transparent 24%); will-change: transform; }
     .rig-front-hair-tips { transform-origin: 50% 14%; transform: translateY(-.1%) translateX(var(--hair-tip-x, 0px)) rotate(var(--hair-lag-tips, 0deg)); -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 24%); mask-image: linear-gradient(to bottom, transparent 20%, #000 24%); will-change: transform; }
     .rig-manpu { position: absolute; inset: 0; pointer-events: none; }
     .rig-sweat, .rig-sparkle { position: absolute; opacity: 0; transition: opacity 0.2s ease; }
