@@ -54,6 +54,33 @@ EXPRESSIONS = (
 )
 
 
+# 話すときの口（母音ごと）。名前の自動選択では形がずれるため、各キャラの口レイヤーを見て選んだ。
+# あ＝大きく開く、い＝横に平たい、う＝すぼめる、え＝中くらいに横へ開く、お＝丸く開く。
+SPEAK_MOUTHS = {
+    "whitecul": {"a": "*えあー", "i": "*えぇー", "u": "*ひゅっ", "e": "*え", "o": "*お"},
+    "zundamon": {"a": "*ほあー", "i": "*にやり", "u": "*Δ", "e": "*んえー", "o": "*お"},
+    "metan": {"a": "*わあー", "i": "*いー", "u": "*△", "e": "*にやり", "o": "*お"},
+    "tsumugi": {"a": "*わあーい", "i": "*いー", "u": "*△", "e": "*えあー", "o": "*お"},
+    "hau": {"a": "*おわー", "i": "*え", "u": "*お", "e": "*うへえー", "o": "*おー"},
+    "sora": {"a": "*あはー", "i": "*んあ", "u": "*お", "e": "*むあー", "o": "*おー"},
+    "goki": {"a": "*ほえあー", "i": "*にへら", "u": "*ほ", "e": "*ほえ", "o": "*ほあー"},
+    "usagi": {"a": "*うおあー", "i": "*にやり", "u": "*お", "e": "*えあー", "o": "*おあー"},
+    "zunko": {"a": "*あはー", "i": "*あえ", "u": "*お", "e": "*あは", "o": "*おおー"},
+    "itako": {"a": "*わー", "i": "*いー", "u": "*お", "e": "*え", "o": "*おおー"},
+    "ankomon": {"a": "*えあー", "i": "*いー", "u": "*お", "e": "*えー", "o": "*おおー"},
+    "kobako": {"a": "*あはー", "i": "*いー", "u": "*ほ", "e": "*ええ", "o": "*お"},
+}
+
+
+def _exact_child(group, name: str):
+    if group is None:
+        return None
+    for c in group:
+        if c.name == name:
+            return c
+    return None
+
+
 def _find_group(psd: PSDImage, keywords: Iterable[str]):
     for layer in psd:
         if layer.is_group() and any(k in layer.name for k in keywords):
@@ -113,7 +140,7 @@ def _set_symbols(
                     c.visible = False
 
 
-def _apply_expression(psd: PSDImage, expr: str) -> None:
+def _apply_expression(psd: PSDImage, expr: str, asset: str = "") -> None:
     is_closed = expr.endswith("_c")
     base_expr = expr[:-2] if is_closed else expr
 
@@ -228,6 +255,14 @@ def _apply_expression(psd: PSDImage, expr: str) -> None:
     if is_closed:
         mouth = _pick_child(mouth_g, ("*ん", "*む", "*んー", "*んゅ", "*ほほえみ", "*にこ")) or mouth
 
+    vowel = base_expr[-1] if base_expr.startswith("speak_") else ""
+    chosen = SPEAK_MOUTHS.get(asset, {}).get(vowel)
+    if chosen:
+        exact = _exact_child(mouth_g, chosen)
+        if exact is None:
+            raise SystemExit(f"{asset}: 口レイヤー {chosen} が見つかりません")
+        mouth = exact
+
     _select_only(eye_g, eye)
     _select_only(brow_g, brow)
     _select_only(mouth_g, mouth)
@@ -277,7 +312,7 @@ def extract_character(asset: str, psd_path: Path, out_dir: Path, height: int = 8
     union_bbox = None
 
     for expr in EXPRESSIONS:
-        _apply_expression(psd, expr)
+        _apply_expression(psd, expr, asset)
         img = psd.composite(force=True).convert("RGBA")
         rendered[expr] = img
         bb = img.getbbox()
