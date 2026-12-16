@@ -163,11 +163,12 @@ Place `VOXMATE.md` and `MEMORY.md` inside `VOXMATE_WORKDIR` (default: `./chat_wo
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `VOXMATE_BACKEND` | `agy` | AI backend (`agy` / `claude`) |
+| `VOXMATE_CONNECT_URL` | (auto: Tailscale Serve URL) | Base URL of the `/connect` page shown in Echo's Muse settings, used to add Muse Space cards from a PC |
 | `VOXMATE_WORKDIR` | `./chat_workspace` | Agent working directory (`VOXMATE.md`, etc.) |
 | `AGY_MODEL` | `gemini-4-carbon-low` | Initial model when using `agy` |
 | `CLAUDE_MODEL` | `""` | Model override when using `claude` |
 | `VOICEVOX_URL` | `http://127.0.0.1:50021` | VOICEVOX Engine URL |
-| `VOICEVOX_SPEAKER` | `3` | Default speaker ID (`3`: Zundamon) |
+| `VOICEVOX_SPEAKER` | `23` | Default speaker ID (`23` for WhiteCUL, `3` for Zundamon) |
 | `SWITCHBOT_ENV_FILE` | `.env` | Path to SwitchBot credentials file |
 | `SWITCHBOT_CACHE_FILE` | `.cache/switchbot-devices.json` | Path to SwitchBot device cache |
 

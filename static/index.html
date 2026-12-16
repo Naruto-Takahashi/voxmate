@@ -2,15 +2,15 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0D1117" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121a33" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <title>VoxMate</title>
   <style>
     :root {
-      --accent: #74D969;
-      --accent-soft: rgba(116, 217, 105, 0.22);
-      --accent-dim: rgba(116, 217, 105, 0.12);
+      --accent: #93c5fd;
+      --accent-soft: rgba(147, 197, 253, 0.24);
+      --accent-dim: rgba(147, 197, 253, 0.13);
       --bg: #0D1117;
       --panel: rgba(22, 28, 38, 0.72);
       --surface: rgba(255, 255, 255, 0.06);
@@ -28,10 +28,6 @@
       --border: rgba(255, 255, 255, 0.06);
       --text: #AAB6C4;
       --muted: #5C6876;
-    }
-
-    body.night .portrait-img {
-      filter: brightness(0.7) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.75));
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -66,7 +62,6 @@
       overflow: hidden;
       border: 6px solid #202731;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
-      transform: translateZ(0);
     }
 
     body:not(.preview-frame) .device-shell {
@@ -208,12 +203,6 @@
       flex-shrink: 0;
     }
 
-    .speaker-id {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
     .speaker-name {
       font-size: 16px;
       font-weight: 800;
@@ -273,11 +262,6 @@
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-bottom-left-radius: 5px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .chat-bubble.ai:hover {
-      background: rgba(255, 255, 255, 0.09);
     }
     .chat-bubble.ai.is-playing {
       border-color: var(--accent);
@@ -296,7 +280,7 @@
       justify-content: flex-end;
       margin-top: 4px;
     }
-    .bubble-copy {
+    .bubble-action {
       border: none;
       background: transparent;
       color: var(--muted);
@@ -310,131 +294,14 @@
       opacity: 0.72;
       transition: opacity 0.15s, color 0.15s, background 0.15s;
     }
-    .bubble-copy:hover {
+    .bubble-action:hover {
       opacity: 1;
       color: var(--text);
       background: rgba(255, 255, 255, 0.08);
     }
-    .bubble-copy.copied {
+    .bubble-action.copied {
       color: var(--accent);
       opacity: 1;
-    }
-
-    /* コンパクトな丸型マイクアイコンボタン */
-    .talk-btn {
-      position: absolute;
-      left: calc(38% - 64px); /* 立ち絵ペインの右下（チャット欄に重ならない） */
-      bottom: 14px;
-      z-index: 12;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1.5px solid var(--accent);
-      background: rgba(13, 17, 23, 0.82);
-      backdrop-filter: blur(12px);
-      color: var(--text);
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: manipulation;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      transition: background 0.18s, border-color 0.18s, transform 0.1s;
-    }
-
-    .talk-btn:active { transform: scale(0.95); }
-
-    body.mode-recording .talk-btn {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    body.mode-thinking .talk-btn {
-      border-color: var(--think);
-      background: rgba(245, 184, 65, 0.18);
-      color: var(--think);
-    }
-
-    body.mode-speaking .talk-btn {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .talk-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-    body.mode-recording .status-dot { background: var(--rec); }
-    body.mode-thinking .status-dot { background: var(--think); }
-
-    /* 音量波形 */
-    .wave {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      height: 20px;
-    }
-
-    .wave-bar {
-      width: 3.5px;
-      height: 5px;
-      border-radius: 2px;
-      background: rgba(255, 255, 255, 0.35);
-      transition: height 0.08s linear, background 0.2s;
-    }
-
-    body.mode-recording .wave-bar { background: var(--rec); }
-    body.mode-speaking .wave-bar { background: var(--accent); }
-
-    body.mode-thinking .wave-bar {
-      background: var(--think);
-      animation: speakWave 0.72s infinite alternate ease-in-out;
-    }
-    body.mode-thinking .wave-bar:nth-child(2) { animation-delay: 0.14s; }
-    body.mode-thinking .wave-bar:nth-child(3) { animation-delay: 0.28s; }
-    body.mode-thinking .wave-bar:nth-child(4) { animation-delay: 0.42s; }
-    body.mode-thinking .wave-bar:nth-child(5) { animation-delay: 0.56s; }
-
-    @keyframes speakWave {
-      0% { height: 4px; }
-      100% { height: 18px; }
-    }
-
-    .end-btn {
-      height: 100%;
-      padding: 0 16px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 92, 92, 0.45);
-      background: rgba(255, 92, 92, 0.14);
-      color: #FF8A8A;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      display: none;
-      transition: background 0.15s, transform 0.1s;
-    }
-
-    body.in-call .end-btn { display: inline-flex; align-items: center; justify-content: center; }
-    .end-btn:active { transform: scale(0.95); }
-
-    body.mode-listening .talk-btn {
-      border-color: var(--accent);
-      background: var(--accent-dim);
     }
 
     /* ========== 右ペイン（40%）：フルハイト立ち絵ステージ ========== */
@@ -446,7 +313,6 @@
       align-items: flex-end;
       justify-content: center;
       overflow: hidden;
-      cursor: pointer;
     }
 
     .portrait-img {
@@ -471,6 +337,16 @@
     body.mode-thinking .portrait-img {
       animation: none;
       transform: rotate(-1.5deg);
+    }
+
+    .portrait-img.anim-tilt { animation: listenTilt .85s ease-in-out !important; }
+    .portrait-img.anim-startle { animation: startle .52s ease-out !important; }
+    @keyframes listenTilt {
+      40%, 58% { transform: translateX(2px) rotate(2deg); }
+    }
+    @keyframes startle {
+      22% { transform: translateY(-4px) rotate(-1deg); }
+      54% { transform: translateY(1px); }
     }
 
     .portrait-img.anim-hop {
@@ -539,7 +415,7 @@
     body.mode-recording .portrait-img {
       animation: none;
       transform: rotate(1.3deg) translateY(-1px);
-      filter: drop-shadow(0 0 16px var(--accent-soft)) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+      filter: none;
     }
 
     /* オーバーレイシート（設定＆履歴） */
@@ -720,8 +596,8 @@
       touch-action: manipulation;
     }
     .text-send:active { transform: scale(0.96); }
-    .text-bar.has-text .text-send { display: inline-flex; }
-    .text-bar.has-text .text-mic-btn { display: none; }
+    .text-send:not([hidden]) { display: inline-flex; }
+    .text-bar button[hidden] { display: none; }
 
     .text-mic-btn {
       width: 36px;
@@ -776,36 +652,7 @@
     }
     .cancel-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.15); }
     .cancel-btn:active { transform: scale(0.94); }
-    body.mode-recording .text-bar .cancel-btn,
-    body.mode-thinking .text-bar .cancel-btn { display: inline-flex; }
-    .text-bar.has-text .cancel-btn { display: none !important; }
-
-    .float-cancel {
-      position: absolute;
-      left: calc(38% - 64px); /* マイクボタンを出さないので同じ位置に置く */
-      bottom: 17px;
-      z-index: 12;
-      background: rgba(13, 17, 23, 0.85);
-      backdrop-filter: blur(10px);
-    }
-
-    /* スマホ・PCでは統合バー内に「話す」を収めるためフローティングボタンを隠す */
-    .talk-btn { display: none; }
-    .float-cancel { display: none; }
-    .kbd-toggle { display: none; }
-
-    /* Echo Show 5 等の小型横長画面では左ペイン右下にコンパクトなマイクアイコン配置 */
-    @media (max-width: 820px) and (max-height: 430px) {
-      /* マイクボタンは出さない（ウェイクワードか立ち絵タップで起動する） */
-      body.mode-recording .float-cancel,
-      body.mode-thinking .float-cancel { display: inline-flex; }
-      .kbd-toggle { display: inline-flex; }
-      .text-bar { display: none; }
-      body.show-text-bar .text-bar { display: flex; }
-      body.show-text-bar .talk-btn,
-      body.show-text-bar .float-cancel { display: none; }
-      .bubble-actions { display: none; }
-    }
+    .cancel-btn:not([hidden]) { display: inline-flex; }
 
     /* スマホ縦画面向けレスポンシブ（iPhone ノッチ / ホームバー対応） */
     @media (max-width: 720px) and (orientation: portrait) {
@@ -965,11 +812,6 @@
       color: var(--accent);
       box-shadow: 0 0 36px var(--accent-dim);
     }
-    .portrait-fallback-name {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text);
-    }
     .char-icon-fallback {
       width: 34px;
       height: 34px;
@@ -1023,78 +865,194 @@
       box-shadow: 0 0 0 4px var(--accent-dim);
     }
   </style>
+  <link rel="stylesheet" href="/static/console.css" />
 </head>
 <body>
   <div class="device-shell">
-    <div class="stage-bg"></div>
+    <div class="stage-bg">
+      <svg class="echo-sky" viewBox="0 0 788 394" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <pattern id="stars" width="211" height="143" patternUnits="userSpaceOnUse">
+            <g fill="#dcf5ff">
+              <circle cx="25" cy="25" r="1" opacity=".45"/><circle cx="97" cy="65" r="1.3" opacity=".32"/>
+              <circle cx="167" cy="99" r=".8" opacity=".6"/><circle cx="190" cy="10" r="1" opacity=".25"/>
+            </g>
+          </pattern>
+        </defs>
+        <rect width="788" height="305" fill="url(#stars)"/>
+        <path fill="#7fb0db" opacity=".13" d="M0 315 Q170 263 380 310T788 200V394H0Z"/>
+        <path fill="#7bbee7" opacity=".13" d="M0 330Q260 400 528 307T788 279V394H0Z"/>
+        <path fill="#152c52" opacity=".48" d="M0 371Q200 340 451 358T788 291V394H0Z"/>
+      </svg>
+    </div>
+    <svg class="standby-snow" viewBox="0 0 800 400" fill="currentColor" aria-hidden="true">
+      <circle cx="480" cy="70" r="3" opacity=".55"/>
+      <circle cx="540" cy="140" r="5" opacity=".28"/>
+      <circle cx="710" cy="55" r="2.5" opacity=".65"/>
+      <circle cx="755" cy="190" r="6" opacity=".22"/>
+      <circle cx="410" cy="240" r="2" opacity=".50"/>
+      <circle cx="520" cy="310" r="4" opacity=".30"/>
+      <circle cx="120" cy="320" r="3.5" opacity=".25"/>
+      <circle cx="290" cy="90" r="2" opacity=".45"/>
+      <g stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".22">
+        <path d="M510 74v16M503 78l14 8M517 78l-14 8"/>
+        <path d="M350 326v12M345 329l10 6M355 329l-10 6"/>
+      </g>
+    </svg>
 
     <div class="layout">
-      <!-- 左 62%：時計 ＋ 広々会話エリア -->
+      <!-- StandBy 秘書ボード -->
       <div id="leftPane" class="left-pane">
         <header id="leftHeader" class="left-header">
           <div class="clock-wrap">
             <span id="clockTime" class="clock-time">--:--</span>
+            <button type="button" id="undoTask" hidden>↶ 元に戻す</button>
             <span id="clockDate" class="clock-date"></span>
           </div>
           <div class="header-tools">
-            <button id="handsfreeBtn" class="tool-btn icon-only" aria-label="ハンズフリー待機" title="ハンズフリー待機（ウェイクワード）">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+            <button id="historyOpenBtn" class="ghost-btn" type="button" aria-label="会話履歴と文字入力">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>
             </button>
-            <button id="muteBtn" class="tool-btn icon-only" aria-label="音声オン" title="音声オン/オフ"></button>
-            <button id="kbdBtn" class="tool-btn icon-only kbd-toggle" aria-label="文字入力" title="文字入力">⌨</button>
-            <button id="settingsBtn" class="tool-btn icon-only" aria-label="メニュー" title="メニュー">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <line x1="4" y1="7" x2="20" y2="7" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <line x1="4" y1="17" x2="20" y2="17" />
-              </svg>
+            <button id="muteBtn" class="tool-btn" aria-pressed="false"></button>
+            <button id="themeToggleBtn" class="ghost-btn" type="button" aria-label="ライト／ダーク切替">
+              <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button id="settingsBtn" class="tool-btn" aria-controls="settingsSheet" aria-expanded="false" aria-label="設定">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
           </div>
         </header>
 
-        <section class="dialogue-area">
-          <div class="speaker-row">
-            <div class="speaker-id">
-              <span id="speakerName" class="speaker-name">ずんだもん</span>
-              <span id="speakerStyle" class="speaker-style">ノーマル</span>
-            </div>
-            <div class="meta-group">
-              <span id="timerBadge" class="timer-badge" aria-label="タイマー残り時間">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span id="timerBadgeText">00:00</span>
+        <div id="wakePanel" hidden>
+          <div class="wake-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span id="wakeStatus" role="status">どうぞ</span>
+          <button type="button" id="wakeDismiss" aria-label="聞き取りを終了">×</button>
+        </div>
+        <div id="speechSheet" class="speech-sheet" hidden>
+          <span class="echo-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <p id="speechCaption" role="status">聞いてるよ。</p>
+          <button id="stopBubbleBtn" class="sheet-close" type="button" aria-label="閉じる">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+        </div>
+
+        <!-- 普段の StandBy 画面（円形リング＋タイムライン） -->
+        <div class="canvas-body">
+          <div class="rings-col">
+            <button type="button" class="ring-btn" id="timerRing" aria-label="5分タイマー">
+              <svg class="ring-svg" viewBox="0 0 60 60" aria-hidden="true">
+                <circle class="ring-track" cx="30" cy="30" r="24"/>
+                <circle class="ring-fill" id="timerRingFill" cx="30" cy="30" r="24" stroke="var(--ring-1)" stroke-dashoffset="150.8"/>
+              </svg>
+              <svg class="echo-timer-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M18 7l2-2"/><path class="timer-hand" d="M12 14v-5"/></svg>
+              <span class="ring-center"><span id="timerRingTxt">5分</span><span class="ring-sub">TIMER</span></span>
+            </button>
+
+            <button type="button" class="ring-btn" id="todoRing" aria-label="タスク進捗">
+              <svg class="ring-svg" viewBox="0 0 60 60" aria-hidden="true">
+                <circle class="ring-track" cx="30" cy="30" r="24"/>
+                <circle class="ring-fill" id="todoRingFill" cx="30" cy="30" r="24" stroke="var(--ring-2)" stroke-dashoffset="150.8"/>
+              </svg>
+              <span class="ring-center"><span id="todoRingTxt">0/0</span><span class="ring-sub">TODO</span></span>
+            </button>
+
+            <button type="button" class="ring-btn" id="lightRing" aria-label="照明" aria-pressed="false">
+              <svg class="ring-svg" viewBox="0 0 60 60" aria-hidden="true">
+                <circle class="ring-track" cx="30" cy="30" r="24"/>
+                <circle class="ring-fill" id="lightRingFill" cx="30" cy="30" r="24" stroke="var(--ring-3)" stroke-dashoffset="150.8"/>
+              </svg>
+              <span class="ring-center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>
+                <span class="ring-sub">LIGHT</span>
               </span>
-              <span id="metaText" class="meta-badge">のんびり待機中</span>
-            </div>
+            </button>
+
+            <button type="button" class="ring-btn" id="acRing" aria-label="空調（エアコン）" aria-pressed="false">
+              <svg class="ring-svg" viewBox="0 0 60 60" aria-hidden="true">
+                <circle class="ring-track" cx="30" cy="30" r="24"/>
+                <circle class="ring-fill" id="acRingFill" cx="30" cy="30" r="24" stroke="var(--ring-4)" stroke-dashoffset="150.8"/>
+              </svg>
+              <span class="ring-center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                <span class="ring-sub">AC</span>
+              </span>
+            </button>
           </div>
 
-          <div id="chatScroll" class="chat-scroll">
-            <div id="chatFeed" class="chat-feed"></div>
-          </div>
+          <div id="spaceHome" class="timeline space-home" aria-label="Muse Spaceの一覧" hidden></div>
+          <div class="timeline" id="timelineRail" aria-label="今日のタイムライン"></div>
+          <span class="scroll-hint" aria-hidden="true"></span>
+        </div>
 
-          <form id="textBar" class="text-bar" autocomplete="off">
-            <textarea id="textInput" class="text-input" rows="1" placeholder="メッセージを入力..."></textarea>
-            <button id="textSendBtn" type="submit" class="text-send" aria-label="送信" title="送信"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg></button>
-            <button id="textCancelBtn" type="button" class="cancel-btn" aria-label="キャンセル" title="キャンセル">✕</button>
-            <button id="textMicBtn" type="button" class="text-mic-btn talk-icon-slot" aria-label="話す"></button>
-          </form>
-        </section>
+        <!-- 各ボタン専用ガラスポップオーバー -->
+        <div id="actionPopover" class="action-popover" hidden role="dialog" aria-label="クイック操作"></div>
+
+        <!-- 下段の拡張円形ドック -->
+        <nav class="circle-dock" aria-label="拡張ツール">
+          <button type="button" class="dot-app" id="dockMailBtn" aria-label="メール確認">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          </button>
+          <button type="button" class="dot-app" id="dockSbBtn" aria-label="家電状況">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          </button>
+          <button type="button" class="dot-app" id="dockChatBtn" aria-label="テキスト入力と履歴">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path stroke-linejoin="round" d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-9l-6 4v-4a3 3 0 0 1-2-3V7a3 3 0 0 1 3-3Z"/><path d="M7 10h10M7 14h6"/></svg>
+          </button>
+          <button type="button" class="dot-app" id="dockAddTaskBtn" aria-label="タスクを追加">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button class="dot-app" type="button" id="echoMore" aria-label="その他">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg>
+          </button>
+        </nav>
+
+        <!-- 既存スクリプトとの互換用メタ表示（必要時参照） -->
+        <div hidden>
+          <span id="timerBadge" class="timer-badge"><span id="timerBadgeText">00:00</span></span>
+          <span id="metaText" class="meta-badge" role="status">のんびり待機中</span>
+        </div>
       </div>
 
-      <!-- 右 38%：フルハイト立ち絵 -->
-      <section id="rightPane" class="right-pane" aria-label="キャラクター">
-        <img id="portraitImg" class="portrait-img" src="/api/character/3/portrait?expr=idle&v=ahiru4" alt="キャラクター立ち絵" />
-        <div id="portraitFallback" class="portrait-fallback">
+      <!-- キャラクターステージ（タップで録音開始） -->
+      <section id="rightPane" class="right-pane" aria-label="WhiteCULをタップして話す">
+        <div class="stage-signal" aria-hidden="true" hidden><i class="wave-bar"></i><i class="wave-bar"></i><i class="wave-bar"></i><i class="wave-bar"></i><i class="wave-bar"></i></div>
+        <img id="portraitImg" class="portrait-img" src="/api/character/23/portrait?expr=idle&v=ahiru11" alt="キャラクター立ち絵" />
+        <div id="portraitFallback" class="portrait-fallback" aria-hidden="true">
           <div class="portrait-fallback-orb">
             <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
           </div>
-          <div id="portraitFallbackName" class="portrait-fallback-name">ずんだもん</div>
+        </div>
+        <button type="button" class="echo-talk">
+          <span id="echoPrompt">タップで話す</span>
+        </button>
+        <div id="recActions" class="rec-actions" hidden>
+          <button id="recSendBtn" type="button" class="rec-pill">送る</button>
+          <button id="recCancelBtn" type="button" class="rec-x" aria-label="取消">×</button>
+        </div>
+        <div class="stage-nameplate" hidden>
+          <span id="speakerName" class="speaker-name">WhiteCUL</span>
+          <span id="speakerStyle" class="speaker-style">ノーマル</span>
         </div>
       </section>
-
-      <!-- Echo Show 5 用コンパクトマイクボタン（左ペイン右下） -->
-      <button id="floatCancelBtn" type="button" class="cancel-btn float-cancel" aria-label="キャンセル" title="キャンセル">✕</button>
-      <button id="talkBtn" class="talk-btn talk-icon-slot" aria-label="話す"></button>
     </div>
+
+    <div id="echoModal" hidden></div>
+    <!-- 会話履歴・文字入力ドロワー -->
+    <aside id="dialogueSheet" class="dialogue-sheet" aria-label="会話履歴と文字入力" inert>
+      <div class="sheet-head">
+        <span>会話履歴</span>
+        <button id="closeDialogueBtn" class="tool-btn icon-only" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div id="chatScroll" class="chat-scroll">
+        <div id="chatFeed" class="chat-feed"></div>
+      </div>
+      <form id="textBar" class="text-bar" autocomplete="off">
+        <textarea id="textInput" class="text-input" rows="1" placeholder="メッセージを入力…" aria-label="メッセージ"></textarea>
+        <button id="textSendBtn" type="submit" class="text-send" hidden aria-label="送信" title="送信"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg></button>
+        <button id="textCancelBtn" type="button" class="cancel-btn" hidden>取消</button>
+        <button id="textMicBtn" type="button" class="text-mic-btn" aria-label="話す"></button>
+      </form>
+    </aside>
 
     <!-- アラーム通知モーダル（画面中央） -->
     <div id="alarmOverlay" class="alarm-overlay" role="dialog" aria-modal="true" aria-label="アラーム">
@@ -1112,54 +1070,128 @@
 
     <!-- 設定シート -->
     <div id="backdrop" class="backdrop"></div>
-    <aside id="settingsSheet" class="sheet" aria-label="設定">
+    <aside id="settingsSheet" class="sheet" aria-label="設定" inert>
       <div class="sheet-head">
         <span>設定</span>
-        <button id="closeSettingsBtn" class="tool-btn icon-only">✕</button>
+        <button id="closeSettingsBtn" class="tool-btn icon-only" aria-label="設定を閉じる">✕</button>
       </div>
 
-      <div class="setting-block">
-        <div class="setting-label"><span>キャラクター</span></div>
-        <div id="charGrid" class="char-grid"></div>
-      </div>
+      <nav class="settings-nav" aria-label="設定項目">
+        <button type="button" data-page="actor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 1 0 .01 0M4 21a8 7 0 0 1 16 0"/></svg>キャラと声</button>
+        <button type="button" data-page="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v10a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>話しかけ方</button>
+        <button type="button" data-page="audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9q3 3 0 6M19 5q6 7 0 14"/></svg>音量</button>
+        <button type="button" data-page="display"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3ZM8 21h8M12 17v4"/></svg>画面</button>
+        <button type="button" data-page="spaces"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/></svg>Muse連携</button>
+        <button type="button" data-page="system"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 11v6M12 7.5v.01"/></svg>会話と情報</button>
+      </nav>
 
-      <div class="setting-block">
-        <label class="setting-label" for="modelSelect"><span>AI モデル</span></label>
-        <select id="modelSelect" class="setting-select"></select>
-      </div>
+      <section class="settings-page" data-section="actor">
+        <header class="page-head"><h3>キャラと声</h3><p>話し相手と、その声の種類を選びます。</p></header>
+        <div class="voice-now">
+          <img id="voiceNowIcon" alt="">
+          <p><b id="voiceNowName"></b><span id="voiceNowStyle"></span></p>
+          <button type="button" id="voiceTry" class="pill-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>試聴</button>
+        </div>
+        <div class="setting-block">
+          <label class="setting-label" for="speedRange"><span>読み上げ速度</span><span id="speedVal">1.12x</span></label>
+          <input id="speedRange" type="range" min="0.8" max="1.5" step="0.04" value="1.12" />
+        </div>
+        <h4 class="sub-head">キャラクター</h4>
+        <div id="charGrid" class="char-list" role="radiogroup" aria-label="キャラクターと声の種類"></div>
+      </section>
 
-      <div class="setting-block">
-        <label class="setting-label" for="speedRange"><span>読み上げ速度</span><span id="speedVal">1.12x</span></label>
-        <input id="speedRange" type="range" min="0.8" max="1.5" step="0.04" value="1.12" />
-      </div>
+      <section class="settings-page" data-section="voice">
+        <header class="page-head"><h3>話しかけ方</h3><p>画面に触れずに呼びかけるときの動きを決めます。</p></header>
+        <div class="setting-block">
+          <button id="handsfreeBtn" class="row-btn" aria-labelledby="handsfreeLabel" aria-describedby="handsfreeHelp" aria-pressed="false">
+            <span id="handsfreeLabel">ハンズフリー</span>
+            <span id="handsfreeState">オフ</span>
+          </button>
+          <p id="handsfreeHelp" class="setting-help">「ちょっと聞いて」で呼びかけられます。オンにすると再読み込み後も待機します。</p>
+        </div>
+        <div class="setting-block">
+          <label class="row-btn cue-setting" for="wakeVoice">呼びかけに声で返事<input type="checkbox" id="wakeVoice" class="switch"></label>
+          <p class="setting-help">「はい、どうぞ」と返事をします。読み上げをミュートすると、画面だけでお知らせします。</p>
+        </div>
+      </section>
 
-      <div class="setting-block">
-        <label class="setting-label" for="volRange"><span>会話音量</span><span id="volVal">50%</span></label>
-        <input id="volRange" type="range" min="0.1" max="1.0" step="0.05" value="0.5" />
-      </div>
+      <section class="settings-page" data-section="audio">
+        <header class="page-head"><h3>音量</h3><p>右のボタンで、今の音量を試せます。</p></header>
+        <div class="setting-block">
+          <div class="setting-label"><label for="volRange">会話</label><span class="label-tail"><span id="volVal">50%</span><button type="button" id="volTry" class="try-btn" aria-label="会話の音量を試す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></span></div>
+          <input id="volRange" type="range" min="0.1" max="1.0" step="0.05" value="0.5" />
+        </div>
+        <div class="setting-block">
+          <div class="setting-label"><label for="alarmVolRange">アラーム</label><span class="label-tail"><span id="alarmVolVal">100%</span><button type="button" id="alarmTry" class="try-btn" aria-label="アラームの音量を試す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></span></div>
+          <input id="alarmVolRange" type="range" min="0.2" max="1.5" step="0.05" value="1.0" />
+        </div>
+      </section>
 
-      <div class="setting-block">
-        <label class="setting-label" for="alarmVolRange"><span>アラーム音量</span><span id="alarmVolVal">100%</span></label>
-        <input id="alarmVolRange" type="range" min="0.2" max="1.5" step="0.05" value="1.0" />
-      </div>
+      <section class="settings-page" data-section="display">
+        <header class="page-head"><h3>画面</h3><p>ホームの見た目と明るさを変えます。</p></header>
+        <button type="button" id="openStudio" class="row-btn link-row"><span>ホームを編集<small>配置・ボタン・表情と動き</small></span><span aria-hidden="true">›</span></button>
+        <button type="button" id="echoTheme" class="row-btn">明るい背景<span id="themeState"></span></button>
+        <button id="nightToggle" class="row-btn">
+          <span>ナイトモード</span>
+          <span id="nightState">OFF</span>
+        </button>
+      </section>
 
-      <button id="nightToggle" class="row-btn">
-        <span>ナイトモード</span>
-        <span id="nightState">OFF</span>
-      </button>
+      <section class="settings-page" data-section="spaces">
+        <header class="page-head"><h3>Muse連携</h3><p id="spaceSync" role="status"></p></header>
+        <div id="spaceChoices" class="space-choices" role="radiogroup" aria-label="ホームの右側に表示する内容"></div>
+        <div class="space-pc-hint">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>
+          <p><b>Spaceの追加と解除はPCから</b><span><code id="spaceConnectUrl"></code> を開きます</span></p>
+        </div>
+      </section>
 
-      <button id="resetBtn" class="row-btn">
-        <span>会話の記憶と履歴をリセット</span>
-        <span>↺</span>
-      </button>
+      <section class="settings-page" data-section="system">
+        <header class="page-head"><h3>会話と情報</h3><p>会話に使うAIと、VoxMateの状態です。</p></header>
+        <div class="setting-block">
+          <label class="setting-label" for="modelSelect"><span>AIモデル</span></label>
+          <select id="modelSelect" class="setting-select"></select>
+        </div>
+        <dl id="systemInfo" class="info-list">
+          <dt>サーバー</dt><dd id="infoServer">確認中…</dd>
+          <dt>音声合成</dt><dd id="infoVoice">確認中…</dd>
+          <dt>バージョン</dt><dd id="infoVersion">—</dd>
+        </dl>
+        <div class="danger-zone">
+          <p><b>会話の記憶と履歴</b><span>Museとの会話の流れと、画面の履歴を消します。元に戻せません。</span></p>
+          <button id="resetBtn" type="button" class="danger-btn">リセット</button>
+        </div>
+      </section>
     </aside>
   </div>
   <div class="preview-caption">Echo Show 5 実機比率プレビュー（物理 960×480 / 195dpi → 実効 788×394・2:1）</div>
 
+  <link rel="stylesheet" href="/static/space-link.css" />
+  <dialog id="studio" aria-label="カスタマイズ">
+    <header><button id="discard">キャンセル</button><nav><button data-mode="home">ホーム</button><button data-mode="dock">操作</button><button data-mode="face">表情と動き</button></nav><button id="commit">保存</button></header>
+    <main>
+      <div id="sample"><div id="mini"><div><strong></strong><i></i><i></i><i></i></div><img alt=""></div>
+        <button id="replay">▷　動きを見る</button>
+      </div>
+      <div id="tools"></div>
+    </main>
+    <footer><button id="restore">このページを初期値に戻す</button><span role="status" id="studioHint"></span></footer>
+  </dialog>
+  <link rel="stylesheet" href="/static/studio.css">
+  <link rel="stylesheet" href="/static/settings.css">
+  <script src="/static/preferences.js"></script>
   <script>
     if (new URLSearchParams(location.search).get("preview") === "1") {
       document.body.classList.add("preview-frame");
     }
+
+    const echoViewport = matchMedia("(min-width: 600px) and (max-width: 980px) and (max-height: 520px) and (orientation: landscape)");
+    function updateEchoLayout() {
+      document.body.classList.toggle("echo", echoViewport.matches || document.body.classList.contains("preview-frame"));
+    }
+    echoViewport.addListener(updateEchoLayout);
+    window.addEventListener("pageshow", updateEchoLayout);
+    updateEchoLayout();
 
     const GREETINGS = {
       "ずんだもん": "ボタンを押すか、自動検知をオンにして話しかけてほしいのだ！",
@@ -1178,7 +1210,6 @@
 
     const portraitImg = document.getElementById("portraitImg");
     const portraitFallback = document.getElementById("portraitFallback");
-    const portraitFallbackName = document.getElementById("portraitFallbackName");
     const speakerNameEl = document.getElementById("speakerName");
     const speakerStyleEl = document.getElementById("speakerStyle");
     const chatScroll = document.getElementById("chatScroll");
@@ -1186,12 +1217,15 @@
     const metaText = document.getElementById("metaText");
     const timerBadge = document.getElementById("timerBadge");
     const timerBadgeText = document.getElementById("timerBadgeText");
-    const talkBtn = document.getElementById("talkBtn");
-    const talkIconSlots = Array.from(document.querySelectorAll(".talk-icon-slot"));
-    const rightPane = document.getElementById("rightPane");
+    const textBar = document.getElementById("textBar");
+    const textInput = document.getElementById("textInput");
+    const textMicBtn = document.getElementById("textMicBtn");
+    const textSendBtn = document.getElementById("textSendBtn");
+    const textCancelBtn = document.getElementById("textCancelBtn");
     const waveBars = Array.from(document.querySelectorAll(".wave-bar"));
     const muteBtn = document.getElementById("muteBtn");
     const handsfreeBtn = document.getElementById("handsfreeBtn");
+    const handsfreeState = document.getElementById("handsfreeState");
 
     const backdrop = document.getElementById("backdrop");
     const settingsSheet = document.getElementById("settingsSheet");
@@ -1210,45 +1244,39 @@
     const alarmLabelText = document.getElementById("alarmLabelText");
     const alarmStopBtn = document.getElementById("alarmStopBtn");
 
-    const prefs = {
-      speakerId: Number(localStorage.getItem("speakerId") || 3),
-      speed: Number(localStorage.getItem("speed") || 1.12),
-      volume: Number(localStorage.getItem("volume") || 0.5),
-      alarmVolume: Number(localStorage.getItem("alarmVolume") || 1.0),
-      night: localStorage.getItem("night") === "1",
-      silent: localStorage.getItem("silent") === "1",
-      handsfree: false,
-    };
-
+    const defaultSpeaker = { id: 23, name: "WhiteCUL", style: "ノーマル", color: "#93C5FD" };
+    const preferences = createPreferences(defaultSpeaker.id, localStorage, sessionStorage);
+    const {prefs} = preferences;
     function applyHandsfreeUi() {
-      handsfreeBtn.classList.toggle("active", prefs.handsfree);
-      handsfreeBtn.setAttribute(
-        "aria-label",
-        prefs.handsfree ? "ハンズフリー待機中（タップで停止）" : "ハンズフリー待機（ウェイクワード）"
-      );
+      handsfreeBtn.setAttribute("aria-pressed", String(prefs.handsfree));
+      handsfreeState.textContent = prefs.handsfree ? "オン" : "オフ";
     }
     applyHandsfreeUi();
-    handsfreeBtn.addEventListener("click", async (e) => {
-      e.stopPropagation();
+    handsfreeBtn.addEventListener("click", async () => {
       unlockAudio();
       if (prefs.handsfree) {
         stopHandsfree();
       } else {
-        await startHandsfree();
+        handsfreeBtn.disabled = true;
+        try {
+          await startHandsfree();
+        } finally {
+          handsfreeBtn.disabled = false;
+        }
       }
     });
 
     function applyMuteUi() {
-      muteBtn.setAttribute("aria-label", prefs.silent ? "サイレント中（タップで音声オン）" : "音声オン（タップでサイレント）");
-      muteBtn.style.color = prefs.silent ? "var(--rec)" : "";
+      muteBtn.setAttribute("aria-pressed", String(prefs.silent));
+      muteBtn.setAttribute("aria-label", prefs.silent ? "読み上げオフ（タップでオン）" : "読み上げオン（タップでミュート）");
       muteBtn.innerHTML = prefs.silent
-        ? `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`
-        : `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
     }
     applyMuteUi();
     muteBtn.addEventListener("click", () => {
       prefs.silent = !prefs.silent;
-      localStorage.setItem("silent", prefs.silent ? "1" : "0");
+      if (prefs.silent) stopCue(); else prepareCue();
       applyMuteUi();
       metaText.textContent = prefs.silent ? "サイレントモード" : "音声オン";
     });
@@ -1395,7 +1423,8 @@
     scheduleIdleGesture();
 
     function triggerPortraitMotion(cls) {
-      portraitImg.classList.remove("anim-hop", "anim-nod", "anim-playful", "anim-shy", "anim-droop", "anim-shake");
+      if (!prefs.motion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      portraitImg.classList.remove("anim-tilt", "anim-startle", "anim-hop", "anim-nod", "anim-playful", "anim-shy", "anim-droop", "anim-shake");
       void portraitImg.offsetWidth;
       portraitImg.classList.add(cls);
       portraitImg.addEventListener("animationend", () => {
@@ -1422,9 +1451,7 @@
     }
 
     function applyCharacterVisual() {
-      const sp = speakersList.find(s => s.id === prefs.speakerId) || {
-        id: 3, name: "ずんだもん", style: "ノーマル", color: "#74D969"
-      };
+      const sp = speakersList.find(s => s.id === prefs.speakerId) || defaultSpeaker;
       const color = sp.color || "#74D969";
       document.documentElement.style.setProperty("--accent", color);
       document.documentElement.style.setProperty("--accent-soft", hexToRgba(color, 0.24));
@@ -1463,7 +1490,7 @@
       };
       Object.values(exprUrls).forEach(url => { const im = new Image(); im.src = url; });
       currentExpr = "idle";
-      portraitFallbackName.textContent = sp.name;
+      portraitImg.alt = sp.name;
       portraitImg.style.display = "";
       portraitFallback.classList.remove("active");
       portraitImg.style.opacity = "0";
@@ -1480,38 +1507,95 @@
         portraitImg.src = exprUrls.idle;
       }, 90);
       renderCharGrid();
+      prepareCue();
       sendWsConfig();
     }
 
     function renderCharGrid() {
-      charGrid.innerHTML = speakersList.map(sp => `
-        <button class="char-card ${sp.id === prefs.speakerId ? "selected" : ""}" data-id="${sp.id}">
-          <img src="/api/character/${sp.id}/icon?v=ahiru6" alt="${sp.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-          <span class="char-icon-fallback" style="background:${sp.color || '#74D969'}22;color:${sp.color || '#74D969'}">${sp.name.slice(0, 1)}</span>
-          <div>
-            <div class="char-card-name">${sp.name}</div>
-            <div class="char-card-style">${sp.style}</div>
-          </div>
-        </button>
-      `).join("");
-      charGrid.querySelectorAll(".char-card").forEach(btn => {
-        btn.addEventListener("click", () => {
-          prefs.speakerId = Number(btn.dataset.id);
-          localStorage.setItem("speakerId", String(prefs.speakerId));
-          applyCharacterVisual();
-          fetch("/api/settings", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ speaker_id: prefs.speakerId }),
-          }).catch(() => {});
-        });
-      });
+      const groups = new Map();
+      for (const sp of speakersList) {
+        if (!groups.has(sp.name)) groups.set(sp.name, []);
+        groups.get(sp.name).push(sp);
+      }
+      charGrid.replaceChildren(...[...groups].map(([name, styles]) => {
+        const row = document.createElement("div");
+        const current = styles.some(sp => sp.id === prefs.speakerId);
+        row.className = "char-row" + (current ? " current" : "");
+        const icon = document.createElement("img");
+        icon.src = `/api/character/${styles[0].id}/icon?v=ahiru6`;
+        icon.alt = "";
+        icon.onerror = () => { icon.style.visibility = "hidden"; };
+        const label = document.createElement("b");
+        label.textContent = name;
+        const chips = document.createElement("div");
+        chips.className = "style-chips";
+        for (const sp of styles) {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.setAttribute("role", "radio");
+          chip.setAttribute("aria-checked", String(sp.id === prefs.speakerId));
+          chip.setAttribute("aria-label", `${name} ${sp.style}`);
+          chip.textContent = sp.style;
+          chip.addEventListener("click", () => selectSpeaker(sp.id));
+          chips.append(chip);
+        }
+        row.append(icon, label, chips);
+        return row;
+      }));
+      updateVoiceNow();
     }
+    function updateVoiceNow() {
+      const sp = speakersList.find(item => item.id === prefs.speakerId);
+      if (!sp) return;
+      document.getElementById("voiceNowIcon").src = `/api/character/${sp.id}/icon?v=ahiru6`;
+      document.getElementById("voiceNowName").textContent = sp.name;
+      document.getElementById("voiceNowStyle").textContent = sp.style;
+    }
+    function selectSpeaker(id) {
+      if (prefs.speakerId === id) return;
+      prefs.speakerId = id;
+      applyCharacterVisual();
+      fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ speaker_id: prefs.speakerId }),
+      }).catch(() => {});
+    }
+    let trying = false;
+    async function tryVoice(button, text) {
+      if (trying || !isReadyState()) return;
+      trying = true;
+      button.disabled = true;
+      unlockAudio();
+      try {
+        const sp = speakersList.find(item => item.id === prefs.speakerId);
+        const line = text || GREETINGS[sp?.name] || "こんにちは。この声でお話しします。";
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: line, speaker_id: prefs.speakerId, speed_scale: prefs.speed }),
+        });
+        if (!res.ok) throw new Error("tts");
+        const data = await res.json();
+        const bytes = Uint8Array.from(atob(data.audio_base64), c => c.charCodeAt(0));
+        setCallState("speaking");
+        await playWavBytes(bytes, line, false);
+        if (callState === "speaking") setCallState("idle");
+      } catch (_) {
+        metaText.textContent = "試聴できませんでした";
+      } finally {
+        trying = false;
+        button.disabled = false;
+      }
+    }
+    document.getElementById("voiceTry").addEventListener("click", event => tryVoice(event.currentTarget));
+    document.getElementById("volTry").addEventListener("click", event => tryVoice(event.currentTarget, "この音量でお話しします。"));
+    document.getElementById("alarmTry").addEventListener("click", () => { unlockAudio(); playChime("alarm", true); });
 
     function applyNight() {
       document.body.classList.toggle("night", prefs.night);
-      nightState.textContent = prefs.night ? "ON" : "OFF";
-      localStorage.setItem("night", prefs.night ? "1" : "0");
+      nightToggle.setAttribute("aria-pressed", String(prefs.night));
+      nightState.textContent = prefs.night ? "オン" : "オフ";
     }
     applyNight();
 
@@ -1525,7 +1609,6 @@
     const MIC_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`;
     const SEND_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>`;
     const STOP_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>`;
-    const THINK_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>`;
 
     let hfActive = false;
     let hfCooldownUntil = 0;
@@ -1534,6 +1617,96 @@
     let kwsEnabled = false;
     let kwsWs = null;
     let kwsWokeAtMs = 0;
+
+    const wakePanel = document.getElementById("wakePanel");
+    const wakeStatus = document.getElementById("wakeStatus");
+    const wakeVoice = document.getElementById("wakeVoice");
+    let cueBuffer, cueKey, cueSource, cuePending, voiceActive = false;
+    const voiceKey = () => prefs.speakerId + "/" + prefs.speed;
+    function prepareCue() {
+      const key = voiceKey();
+      if (!hfActive || !prefs.wakeVoice || prefs.silent || cueKey === key) return;
+      cueKey = key;
+      cueBuffer = null;
+      fetch("/api/tts", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text: "はい、どうぞ。", speaker_id: prefs.speakerId, speed_scale: prefs.speed}),
+      }).then(async response => {
+        if (!response.ok) throw Error("cue");
+        const data = await response.json();
+        const bytes = Uint8Array.from(atob(data.audio_base64), c => c.charCodeAt(0));
+        const buffer = await audioCtx.decodeAudioData(bytes.buffer);
+        if (key === cueKey) cueBuffer = buffer;
+      }).catch(() => { if (key === cueKey) cueKey = null; });
+    }
+    function stopCue() {
+      cuePending = false;
+      if (cueSource) {
+        hfCooldownUntil = Date.now() + 100;
+        wakeStatus.textContent = "お話しください";
+        cueSource.onended = null;
+        cueSource.stop();
+        cueSource = null;
+      }
+    }
+    function closeFollowUp() {
+      stopCue();
+      followUpUntil = 0;
+      clearTimeout(followUpResetTimer);
+      followUpResetTimer = null;
+      wakePanel.hidden = true;
+      document.body.classList.remove("wake-open");
+    }
+    function playWakeCue() {
+      cuePending = false;
+      if (!hfActive || callState !== "listening" || alarmActive || Date.now() >= followUpUntil) return;
+      if (!prefs.wakeVoice || prefs.silent || !cueBuffer || cueKey !== voiceKey()) {
+        if (!prefs.silent) playChime("start");
+        prepareCue();
+        return;
+      }
+      const source = audioCtx.createBufferSource();
+      source.buffer = cueBuffer;
+      const gain = audioCtx.createGain();
+      gain.gain.value = prefs.volume;
+      source.connect(gain).connect(audioCtx.destination);
+      cueSource = source;
+      wakeStatus.textContent = "はい、どうぞ";
+      source.onended = () => {
+        if (cueSource !== source) return;
+        cueSource = null;
+        hfCooldownUntil = Date.now() + 100;
+        wakeStatus.textContent = "お話しください";
+      };
+      source.start();
+    }
+    function acknowledgeWake() {
+      if (!hfActive || alarmActive || callState !== "listening" || Date.now() < followUpUntil) return;
+      triggerPortraitMotion("anim-nod");
+      openFollowUp("お話しください", 12000);
+      holdExpression("happy_c", 950);
+      wakeStatus.textContent = "お話しください";
+      wakePanel.hidden = false;
+      wakePanel.style.setProperty("--level", ".18");
+      document.body.classList.add("wake-open");
+      document.dispatchEvent(new Event("wakeConfirmed"));
+      // A keyword may be followed immediately by the request. Don't talk over it.
+      if (voiceActive) cuePending = true;
+      else playWakeCue();
+    }
+    document.getElementById("wakeDismiss").onclick = () => {
+      closeFollowUp();
+      hfCooldownUntil = Date.now() + 350;
+      pendingSpeech = null;
+      kwsWokeAtMs = 0;
+      resetKws();
+    };
+    wakeVoice.checked = prefs.wakeVoice;
+    wakeVoice.onchange = () => {
+      prefs.wakeVoice = wakeVoice.checked;
+      if (prefs.wakeVoice) prepareCue();
+      else stopCue();
+    };
 
     function openFollowUp(label, durationMs = 10000) {
       if (!prefs.handsfree || !hfActive) return;
@@ -1545,6 +1718,8 @@
       followUpResetTimer = setTimeout(() => {
         followUpResetTimer = null;
         if (prefs.handsfree && hfActive && callState === "listening" && Date.now() > followUpUntil) {
+          if (voiceActive) { openFollowUp("聞き取り中", 1500); return; }
+          closeFollowUp();
           metaText.textContent = "のんびり待機中";
         }
       }, durationMs + 80);
@@ -1564,24 +1739,15 @@
         hfCooldownUntil = Date.now() + 1600;
       }
       // 聞き取りを離れるとき、KWS 側に残った音声の特徴量を捨てる（再開直後の誤検知対策）
-      if (prev === "listening" && next !== "listening") resetKws();
+      if (prev === "listening" && next !== "listening") {
+        closeFollowUp();
+        resetKws();
+      }
       callState = next;
       document.body.classList.remove("mode-listening", "mode-recording", "mode-thinking", "mode-speaking");
       if (next !== "idle") document.body.classList.add(`mode-${next}`);
 
-      const icon = next === "recording" ? SEND_SVG
-        : next === "thinking" ? THINK_SVG
-        : next === "speaking" ? STOP_SVG
-        : MIC_SVG;
-      const aria = next === "recording" ? "送信する"
-        : next === "thinking" ? "考え中"
-        : next === "speaking" ? "停止"
-        : "話す";
-      talkIconSlots.forEach(el => {
-        el.innerHTML = icon;
-        el.setAttribute("aria-label", aria);
-        el.setAttribute("title", aria);
-      });
+      updateComposerActions();
 
       if (next === "idle" || next === "listening") {
         if (!exprHoldTimer) setExpression("idle");
@@ -1591,8 +1757,27 @@
         if (prev !== "recording") triggerPortraitMotion("anim-nod");
       } else if (next === "thinking") {
         setExpression("think");
+        if (prev !== next) triggerPortraitMotion("anim-tilt");
       }
     }
+    function updateComposerActions() {
+      const recording = callState === "recording";
+      const speaking = callState === "speaking";
+      const thinking = callState === "thinking";
+      const sendText = isReadyState() && textInput.value.trim().length > 0;
+      const label = recording ? "音声を送信" : speaking ? "再生を停止" : "話す";
+      const icon = recording ? SEND_SVG : speaking ? STOP_SVG : MIC_SVG;
+
+      textMicBtn.hidden = thinking || sendText;
+      if (textMicBtn.getAttribute("aria-label") !== label || !textMicBtn.firstChild) textMicBtn.innerHTML = icon;
+      textMicBtn.setAttribute("aria-label", label);
+      textSendBtn.hidden = !sendText;
+      textCancelBtn.hidden = !(recording || thinking);
+      for (const button of chatFeed.querySelectorAll("[data-play-idx]")) {
+        button.disabled = !isReadyState();
+      }
+    }
+
     setCallState("idle");
 
     let syncedVersion = 0;
@@ -1653,6 +1838,8 @@
         return;
       }
       stopAlarm(false);
+      closeFollowUp();
+      document.getElementById("studio").close();
       alarmActive = true;
       currentAlarmFiredAt = Number((alert && alert.fired_at) || (Date.now() / 1000));
       alarmLabelText.textContent = (alert && alert.label) ? alert.label : "アラーム";
@@ -1678,8 +1865,19 @@
     function applySyncedState(data, firstLoad = false) {
       if (typeof data.kws_enabled === "boolean") {
         kwsEnabled = data.kws_enabled;
+        if (hfActive && kwsEnabled) connectKwsWs();
       }
-      if (data.agy_model && modelSelect.options.length > 0) {
+      if (data.agy_model && modelsList.length) {
+        const muse = data.agy_model === "muse";
+        let fixed = modelSelect.querySelector("[data-fixed]");
+        if (muse && !fixed) {
+          fixed = new Option("Muse", "muse");
+          fixed.dataset.fixed = "";
+          modelSelect.add(fixed);
+        } else if (!muse) {
+          fixed?.remove();
+        }
+        modelSelect.disabled = muse;
         modelSelect.value = data.agy_model;
       }
       const ver = Number(data.state_version || 0);
@@ -1694,13 +1892,13 @@
       let needVisual = firstLoad;
       if (typeof data.speaker_id === "number" && data.speaker_id !== prefs.speakerId) {
         prefs.speakerId = data.speaker_id;
-        localStorage.setItem("speakerId", String(prefs.speakerId));
         needVisual = true;
       }
       if (typeof data.speed_scale === "number" && Math.abs(data.speed_scale - prefs.speed) > 1e-3) {
         prefs.speed = data.speed_scale;
-        localStorage.setItem("speed", String(prefs.speed));
+        prepareCue();
         speedRange.value = String(prefs.speed);
+        soundMeters.get(speedRange)();
         speedVal.textContent = `${prefs.speed.toFixed(2)}x`;
       }
       if (Array.isArray(data.history) && isReadyState()) {
@@ -1793,7 +1991,11 @@
         applySyncedState(data, false);
       } catch (_) {}
     }
-    loadHealth();
+    loadHealth().then(() => {
+      if (preferences.resume && !hfActive && !handsfreeBtn.disabled) {
+        handsfreeBtn.click();
+      }
+    });
     setInterval(loadHealth, 15000);
     setInterval(syncState, 3000);
 
@@ -1892,24 +2094,33 @@
 
     const VALID_SENTENCE_EXPRS = new Set(["speak", "happy", "shy", "surprised", "troubled", "angry", "sad", "pale", "playful"]);
 
+    let lastGestureAt = -Infinity;
+    const speechGestures = {
+      happy: "anim-hop", surprised: "anim-startle", playful: "anim-playful",
+      shy: "anim-shy", sad: "anim-droop", pale: "anim-droop",
+      angry: "anim-shake", troubled: "anim-tilt",
+    };
+
+    function finishSpeechFace() {
+      if (lipSyncRaf) cancelAnimationFrame(lipSyncRaf);
+      lipSyncRaf = null;
+      if (callState !== "speaking") return;
+      const closed = currentSentenceExpr + "_c";
+      if (exprUrls[closed]) holdExpression(closed, prefs.emotion === 2 ? 1450 : 900);
+      else setExpression("idle");
+    }
+
     async function playWavBytes(audioBytes, sentenceText = "", boostVolume = false, explicitExpr = null, lipsync = null) {
       unlockAudio();
       currentLipsync = (Array.isArray(lipsync) && lipsync.length > 0) ? lipsync : null;
       currentSentenceExpr = (explicitExpr && VALID_SENTENCE_EXPRS.has(explicitExpr))
         ? explicitExpr
         : pickExpressionForText(sentenceText);
-      if (currentSentenceExpr === "happy" || currentSentenceExpr === "surprised") {
-        triggerPortraitMotion("anim-hop");
-      } else if (currentSentenceExpr === "playful") {
-        triggerPortraitMotion("anim-playful");
-      } else if (currentSentenceExpr === "shy") {
-        triggerPortraitMotion("anim-shy");
-      } else if (currentSentenceExpr === "sad" || currentSentenceExpr === "pale") {
-        triggerPortraitMotion("anim-droop");
-      } else if (currentSentenceExpr === "angry") {
-        triggerPortraitMotion("anim-shake");
+      if (!prefs.emotion) currentSentenceExpr = "speak";
+      else if (prefs.emotion === 2 && currentSentenceExpr === "speak") {
+        if (/[?？]/.test(sentenceText)) currentSentenceExpr = "surprised";
+        else if (/ありがとう|いいね|楽し|できた/.test(sentenceText)) currentSentenceExpr = "happy";
       }
-
       if (!isIOS) {
         if (!playAnalyser) {
           playAnalyser = audioCtx.createAnalyser();
@@ -1935,15 +2146,9 @@
           currentPlayStartCtxTime = audioCtx.currentTime;
           startLipSync();
           src.onended = () => {
+            if (!activeSources.includes(src)) { resolve(); return; }
             activeSources = activeSources.filter(s => s !== src);
-            if (activeSources.length === 0) {
-              if (currentSentenceExpr !== "speak") {
-                const holdTarget = exprUrls[`${currentSentenceExpr}_c`] ? `${currentSentenceExpr}_c` : currentSentenceExpr;
-                holdExpression(holdTarget, 1500);
-              } else {
-                setExpression("idle");
-              }
-            }
+            if (!activeSources.length) finishSpeechFace();
             resolve();
           };
           src.start(0);
@@ -1965,12 +2170,7 @@
           sharedAudioEl.onended = null;
           sharedAudioEl.onerror = null;
           if (currentWavUrl) { URL.revokeObjectURL(currentWavUrl); currentWavUrl = null; }
-          if (currentSentenceExpr !== "speak") {
-            const holdTarget = exprUrls[`${currentSentenceExpr}_c`] ? `${currentSentenceExpr}_c` : currentSentenceExpr;
-            holdExpression(holdTarget, 1500);
-          } else {
-            setExpression("idle");
-          }
+          finishSpeechFace();
           if (playbackResolve === resolve) playbackResolve = null;
           resolve();
         };
@@ -2003,15 +2203,7 @@
     let playingBubbleIdx = -1;
 
     async function playBubbleText(text, idx) {
-      if (callState === "thinking" || callState === "recording") return;
-      if (callState === "speaking" && playingBubbleIdx === idx) {
-        stopPlaybackOnly();
-        playingBubbleIdx = -1;
-        setCallState("idle");
-        renderChatFeed(null, false);
-        return;
-      }
-      if (callState === "speaking") stopPlaybackOnly();
+      if (!isReadyState()) return;
       unlockAudio();
       playingBubbleIdx = idx;
       renderChatFeed(null, false);
@@ -2020,9 +2212,12 @@
       if (!wavBytes) {
         setCallState("thinking");
         metaText.textContent = "音声生成中...";
+        const controller = new AbortController();
+        abortCtrl = controller;
         try {
           const res = await fetch("/api/tts", {
             method: "POST",
+            signal: controller.signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               text,
@@ -2035,7 +2230,11 @@
             wavBytes = Uint8Array.from(atob(data.audio_base64), c => c.charCodeAt(0));
             bubbleTtsCache.set(text, wavBytes);
           }
-        } catch (_) {}
+        } catch (_) {
+          if (controller.signal.aborted) return;
+        } finally {
+          if (abortCtrl === controller) abortCtrl = null;
+        }
       }
       if (!wavBytes) {
         playingBubbleIdx = -1;
@@ -2053,9 +2252,11 @@
     }
 
     function renderChatFeed(streamingText = null, animateLast = false) {
+      const followLatest = animateLast || chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight < 32;
       const items = historyItems.slice();
       if (items.length === 0 && streamingText === null) {
-        chatFeed.innerHTML = `<div class="chat-empty">話しかけるか、メッセージを入力してください</div>`;
+        const greeting = GREETINGS[speakerNameEl.textContent] || "話しかけるか、メッセージを入力してください";
+        chatFeed.innerHTML = `<div class="chat-empty"><p>${escHtml(greeting)}</p></div>`;
         return;
       }
       let html = items.map((it, idx) => {
@@ -2064,9 +2265,9 @@
           return `<div class="chat-bubble user${enterCls}">${escHtml(it.text)}</div>`;
         }
         const playCls = (playingBubbleIdx === idx) ? " is-playing" : "";
-        return `<div class="chat-bubble ai${enterCls}${playCls}" data-idx="${idx}" title="タップで再生">` +
+        return `<div class="chat-bubble ai${enterCls}${playCls}">` +
           `<div>${escHtml(it.text)}</div>` +
-          `<div class="bubble-actions"><button type="button" class="bubble-copy" data-copy-idx="${idx}" aria-label="コピー">${COPY_ICON}</button></div>` +
+          `<div class="bubble-actions"><button type="button" class="bubble-action" data-play-idx="${idx}">再生</button><button type="button" class="bubble-action" data-copy-idx="${idx}">${COPY_ICON}コピー</button></div>` +
           `</div>`;
       }).join("");
       if (streamingText !== null) {
@@ -2074,7 +2275,7 @@
       }
       chatFeed.innerHTML = html;
 
-      chatFeed.querySelectorAll(".bubble-copy").forEach(btn => {
+      chatFeed.querySelectorAll("[data-copy-idx]").forEach(btn => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
           const idx = Number(btn.dataset.copyIdx);
@@ -2083,24 +2284,25 @@
           try {
             await navigator.clipboard.writeText(txt);
             btn.classList.add("copied");
-            btn.innerHTML = CHECK_ICON;
+            btn.innerHTML = CHECK_ICON + "コピー済み";
             setTimeout(() => {
               btn.classList.remove("copied");
-              btn.innerHTML = COPY_ICON;
+              btn.innerHTML = COPY_ICON + "コピー";
             }, 1200);
           } catch (_) {}
         });
       });
 
-      chatFeed.querySelectorAll(".chat-bubble.ai[data-idx]").forEach(el => {
+      chatFeed.querySelectorAll("[data-play-idx]").forEach(el => {
+        el.disabled = !isReadyState();
         el.addEventListener("click", () => {
-          const idx = Number(el.dataset.idx);
+          const idx = Number(el.dataset.playIdx);
           const txt = items[idx]?.text || "";
           if (txt) playBubbleText(txt, idx);
         });
       });
 
-      requestAnimationFrame(() => { chatScroll.scrollTop = chatScroll.scrollHeight; });
+      if (followLatest) requestAnimationFrame(() => { chatScroll.scrollTop = chatScroll.scrollHeight; });
     }
     renderChatFeed();
 
@@ -2113,10 +2315,33 @@
       }
     }
 
+    // 子音の短い隙間はつなぎ、句読点の間と語尾では閉じる。
+    function smoothMouthShapes(events, level = prefs.mouth) {
+      const result = [];
+      for (let i = 0; i < events.length; i++) {
+        const [time, shape] = events[i];
+        const last = result[result.length - 1];
+        if (shape === "idle" && events[i + 1] && events[i + 1][0] - time < [145,95,55][level]) continue;
+        if (last && (last[1] === shape ||
+            (shape !== "idle" && last[1] !== "idle" && time - last[0] < [190,120,85][level]))) continue;
+        result.push([time, shape]);
+      }
+      return result;
+    }
+
     function startLipSync() {
+      const gesture = speechGestures[currentSentenceExpr];
+      if (gesture && performance.now() - lastGestureAt > (prefs.motion===2 ? 1300 : 2600)) {
+        lastGestureAt = performance.now();
+        triggerPortraitMotion(gesture);
+      }
+      const shapes = currentLipsync && smoothMouthShapes(currentLipsync);
+      let cursor = 0;
+      let shape = "idle";
+      let envelope = 0;
       if (lipSyncRaf) cancelAnimationFrame(lipSyncRaf);
       const buf = (!isIOS && playAnalyser) ? new Uint8Array(playAnalyser.frequencyBinCount) : null;
-      let lastLoudAt = 0;
+      let lastLoudAt = -Infinity;
       function tick() {
         if (callState !== "speaking") {
           stopLipSync();
@@ -2136,25 +2361,20 @@
           rms = currentRmsEnv[idx] || 0;
         }
         const now = performance.now();
-        if (currentLipsync) {
+        if (shapes) {
           const elapsedMs = (!isIOS && audioCtx)
             ? Math.max(0, (audioCtx.currentTime - currentPlayStartCtxTime) * 1000)
             : Math.max(0, (sharedAudioEl.currentTime || 0) * 1000);
-          let shape = "idle";
-          for (let i = 0; i < currentLipsync.length; i++) {
-            if (currentLipsync[i][0] <= elapsedMs) {
-              shape = currentLipsync[i][1];
-            } else {
-              break;
-            }
+          while (cursor < shapes.length && shapes[cursor][0] <= elapsedMs) {
+            shape = shapes[cursor++][1];
           }
           if (currentSentenceExpr === "speak") {
-            setExpression(shape === "idle" ? "idle" : `speak_${shape}`);
+            setExpression(mouthFace(shape, prefs.mouth));
           } else {
             const closedExpr = exprUrls[`${currentSentenceExpr}_c`] ? `${currentSentenceExpr}_c` : currentSentenceExpr;
             setExpression(shape === "idle" ? closedExpr : currentSentenceExpr);
           }
-        } else if (rms > 0.028) {
+        } else if ((envelope = envelope * .55 + rms * .45) > [.052,.036,.025][prefs.mouth]) {
           lastLoudAt = now;
           setExpression(currentSentenceExpr);
         } else if (now - lastLoudAt > 145) {
@@ -2228,10 +2448,7 @@
             setCallState("idle");
             return;
           } else if (ev.type === "woke") {
-            playChime("start");
-            triggerPortraitMotion("anim-nod");
-            setCallState("idle");
-            openFollowUp("お呼びですか？", 12000);
+            if (hfActive && callState === "listening") acknowledgeWake();
             return;
           } else if (ev.type === "ignored") {
             if (callState !== "listening") setCallState("idle");
@@ -2268,7 +2485,9 @@
       }
 
       await playChain;
+      const silentReply = prefs.silent && callState === "thinking" && replyAcc;
       setCallState("idle");
+      if (silentReply) document.dispatchEvent(new CustomEvent("echoReply", {detail: silentReply}));
       if (prefs.handsfree && hfActive) {
         followUpUntil = 0;
         if (followUpResetTimer) { clearTimeout(followUpResetTimer); followUpResetTimer = null; }
@@ -2399,6 +2618,7 @@
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(`${proto}//${location.host}/ws/kws`);
       ws.onmessage = (ev) => {
+        if (ws !== kwsWs || !hfActive) return;
         try {
           const msg = JSON.parse(ev.data);
           if (msg.type === "disabled") {
@@ -2420,17 +2640,14 @@
           if (msg.type === "woke") {
             const now = Date.now();
             if (!hfActive || callState !== "listening" || alarmActive || now < hfCooldownUntil || now <= followUpUntil) return;
-            playChime("start");
-            triggerPortraitMotion("anim-nod");
             kwsWokeAtMs = now;
-            openFollowUp("お呼びですか？", 12000);
             // 呼びかけに続けて話し終えていた場合（「ちょっと聞いて、〇〇して」）は、保留した発話を本題として送る
             const held = pendingSpeech;
             pendingSpeech = null;
             if (held && now - held.at < 5000 && held.durMs > 2800) {
               kwsWokeAtMs = 0;
               flushSpeech(held.chunks, held.sr, false);
-            }
+            } else acknowledgeWake();
           }
         } catch (_) {}
       };
@@ -2476,7 +2693,8 @@
           if (!hfActive || !prefs.handsfree) return;
           const now = Date.now();
           // 再生中・処理中・アラーム中・再生直後クールダウンは入力を無視してエコー防止
-          if (callState !== "listening" || alarmActive || now < hfCooldownUntil) {
+          if (callState !== "listening" || alarmActive || cueSource || now < hfCooldownUntil) {
+            voiceActive = false;
             speechActive = false;
             speechChunks = [];
             consecHot = 0;
@@ -2499,6 +2717,10 @@
           }
           const rms = Math.sqrt(sum / input.length);
           const threshold = Math.max(0.014, noiseFloor * 2.8);
+          if (!wakePanel.hidden) {
+            wakePanel.style.setProperty("--level", Math.min(1, .13 + rms / (threshold * 3)));
+            if (rms >= threshold) wakeStatus.textContent = "聞き取り中";
+          }
 
           if (!speechActive) {
             noiseFloor = Math.min(0.035, Math.max(0.004, noiseFloor * 0.94 + rms * 0.06));
@@ -2511,7 +2733,7 @@
             if (rms >= threshold) {
               consecHot++;
               if (consecHot >= 2) {
-                speechActive = true;
+                voiceActive = speechActive = true;
                 hotChunks = consecHot;
                 speechStartMs = now;
                 lastVoiceMs = now;
@@ -2532,10 +2754,11 @@
             const totalMs = now - speechStartMs;
             if (silenceMs >= 1050 || totalMs >= 12000) {
               const chunksToSend = speechChunks;
-              speechActive = false;
+              voiceActive = speechActive = false;
               speechChunks = [];
               consecHot = 0;
               if (totalMs < 350 || hotChunks < 4) {
+                if (cuePending) playWakeCue();
                 return;
               }
               const needWake = now > followUpUntil;
@@ -2549,6 +2772,7 @@
                 if (kwsWokeAtMs > 0 && (lastVoiceMs - kwsWokeAtMs) < 450) {
                   // ウェイクワード単発発話の直後なので本題を待つ
                   kwsWokeAtMs = 0;
+                  if (cuePending) playWakeCue();
                   return;
                 }
               }
@@ -2562,23 +2786,28 @@
         hfProc.connect(hfMuteGain);
         hfMuteGain.connect(audioCtx.destination);
 
+        document.getElementById("handsfreeHelp").textContent = "「ちょっと聞いて」と呼びかけてください。";
         prefs.handsfree = true;
         hfActive = true;
+        prepareCue();
         if (kwsEnabled) connectKwsWs();
         applyHandsfreeUi();
         setCallState("listening");
         metaText.textContent = "のんびり待機中";
       } catch (err) {
         stopHandsfree();
+        document.getElementById("handsfreeHelp").textContent = "マイクを利用できません。端末のマイク権限を確認してください。";
         metaText.textContent = "マイク許可が必要です";
       }
     }
 
     function stopHandsfree() {
+      document.getElementById("handsfreeHelp").textContent = "「ちょっと聞いて」で呼びかけられます。オンにすると再読み込み後も待機します。";
       prefs.handsfree = false;
       hfActive = false;
-      followUpUntil = 0;
-      if (followUpResetTimer) { clearTimeout(followUpResetTimer); followUpResetTimer = null; }
+      voiceActive = false;
+      pendingSpeech = null;
+      closeFollowUp();
       kwsWokeAtMs = 0;
       disconnectKwsWs();
       try { if (hfProc) { hfProc.onaudioprocess = null; hfProc.disconnect(); } } catch (_) {}
@@ -2767,7 +2996,8 @@
         }
         if (callState === "speaking") {
           stopPlaybackOnly();
-          await startRecordingManual();
+          setCallState("idle");
+          metaText.textContent = "再生を停止しました";
           return;
         }
         if (callState === "thinking") return;
@@ -2782,11 +3012,8 @@
       }
     }
 
-    const textBar = document.getElementById("textBar");
-    const textInput = document.getElementById("textInput");
-    const textMicBtn = document.getElementById("textMicBtn");
     const syncTextBarState = () => {
-      textBar.classList.toggle("has-text", textInput.value.trim().length > 0);
+      updateComposerActions();
       textInput.style.height = "auto";
       textInput.style.height = Math.min(112, textInput.scrollHeight) + "px";
     };
@@ -2797,20 +3024,12 @@
         textBar.requestSubmit();
       }
     });
-    textMicBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      handleMainTap();
-    });
-    document.getElementById("kbdBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      document.body.classList.toggle("show-text-bar");
-      if (document.body.classList.contains("show-text-bar")) textInput.focus();
-    });
+    textMicBtn.addEventListener("click", handleMainTap);
     textBar.addEventListener("submit", (e) => {
       e.preventDefault();
       unlockAudio();
       const val = textInput.value;
-      if (!val.trim()) return;
+      if (!isReadyState() || !val.trim()) return;
       textInput.value = "";
       syncTextBarState();
       sendTextStream(val);
@@ -2844,37 +3063,101 @@
         if (abortCtrl) { abortCtrl.abort(); abortCtrl = null; }
         metaText.textContent = "キャンセルしました";
         setCallState("idle");
+        if (playingBubbleIdx !== -1) {
+          playingBubbleIdx = -1;
+          renderChatFeed();
+        }
         holdExpression("troubled", 1600);
       }
     }
 
-    document.getElementById("textCancelBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      cancelCurrentAction();
-    });
-    document.getElementById("floatCancelBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      cancelCurrentAction();
-    });
+    textCancelBtn.addEventListener("click", cancelCurrentAction);
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && (callState === "recording" || callState === "thinking")) {
+      if (e.key !== "Escape") return;
+      if (settingsSheet.classList.contains("open")) {
+        closeSheets();
+      } else if (callState === "recording" || callState === "thinking") {
         cancelCurrentAction();
       }
     });
 
-    talkBtn.addEventListener("click", handleMainTap);
-    rightPane.addEventListener("click", handleMainTap);
-
+    // Native range inputs retain keyboard navigation and touch dragging.
+    const soundMeters = new Map();
+    for (const range of [speedRange, volRange, alarmVolRange]) {
+      const track = document.createElement("div");
+      track.className = range === speedRange ? "sound-scale speed-scale" : "sound-scale";
+      range.before(track);
+      const ticks = document.createElement("div");
+      ticks.setAttribute("aria-hidden", "true");
+      const count = Math.floor((range.max - range.min) / range.step + 1e-6);
+      for (let i = 0; i <= count; i++) {
+        const tick = document.createElement("i");
+        const value = Number(range.min) + i * range.step;
+        tick.style.height = range === speedRange ? (i % 5 ? "12px" : "22px") : (8 + i / count * 23) + "px";
+        if (Math.abs(value - 1) < .001) tick.className = "reference";
+        ticks.append(tick);
+      }
+      track.append(ticks, range);
+      const draw = () => {
+        const index = Math.round((range.value - range.min) / range.step);
+        Array.from(ticks.children).forEach((tick, i) => {
+          tick.classList.toggle("filled", i <= index);
+          tick.classList.toggle("current", i === index);
+        });
+        range.setAttribute("aria-valuetext", range === speedRange
+          ? Number(range.value).toFixed(2) + "倍" : Math.round(range.value * 100) + "%");
+      };
+      soundMeters.set(range, draw);
+      range.addEventListener("input", draw);
+      draw();
+    }
+    const settingsNav = settingsSheet.querySelectorAll("[data-page]");
+    function showSettingsPage(page) {
+      settingsNav.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.page === page)));
+      settingsSheet.querySelectorAll("[data-section]").forEach(section => {
+        section.classList.toggle("current", section.dataset.section === page);
+      });
+    }
+    settingsNav.forEach(btn => btn.onclick = () => {
+      showSettingsPage(btn.dataset.page);
+      if (btn.dataset.page === "system") refreshSystemInfo();
+    });
+    async function refreshSystemInfo() {
+      const server = document.getElementById("infoServer");
+      const voice = document.getElementById("infoVoice");
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        const info = await res.json();
+        server.textContent = info.ok ? "接続中" : "応答なし";
+        server.dataset.state = info.ok ? "ok" : "ng";
+        voice.textContent = info.voicevox ? "VOICEVOX 接続中" : "VOICEVOX に接続できません";
+        voice.dataset.state = info.voicevox ? "ok" : "ng";
+        if (info.version) document.getElementById("infoVersion").textContent = "v" + info.version;
+      } catch (_) {
+        server.textContent = "応答なし";
+        server.dataset.state = "ng";
+        voice.textContent = "不明";
+      }
+    }
+    showSettingsPage("actor");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
     function closeSheets() {
+      if (!settingsSheet.classList.contains("open")) return;
       settingsSheet.classList.remove("open");
       backdrop.classList.remove("open");
+      settingsSheet.inert = true;
+      settingsBtn.setAttribute("aria-expanded", "false");
+      settingsBtn.focus({ preventScroll: true });
     }
-    document.getElementById("settingsBtn").addEventListener("click", () => {
-      closeSheets();
+    settingsBtn.addEventListener("click", () => {
+      settingsSheet.inert = false;
       settingsSheet.classList.add("open");
       backdrop.classList.add("open");
+      settingsBtn.setAttribute("aria-expanded", "true");
+      closeSettingsBtn.focus({ preventScroll: true });
     });
-    document.getElementById("closeSettingsBtn").addEventListener("click", closeSheets);
+    closeSettingsBtn.addEventListener("click", closeSheets);
     backdrop.addEventListener("click", closeSheets);
 
     modelSelect.addEventListener("change", async () => {
@@ -2891,10 +3174,10 @@
     speedRange.addEventListener("input", () => {
       prefs.speed = Number(speedRange.value);
       speedVal.textContent = `${prefs.speed.toFixed(2)}x`;
-      localStorage.setItem("speed", String(prefs.speed));
       sendWsConfig();
     });
     speedRange.addEventListener("change", () => {
+      prepareCue();
       fetch("/api/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2905,7 +3188,6 @@
     volRange.addEventListener("input", () => {
       prefs.volume = Number(volRange.value);
       volVal.textContent = `${Math.round(prefs.volume * 100)}%`;
-      localStorage.setItem("volume", String(prefs.volume));
       if (playGain && audioCtx && !alarmActive) {
         playGain.gain.setValueAtTime(prefs.volume, audioCtx.currentTime);
       }
@@ -2918,7 +3200,6 @@
     alarmVolRange.addEventListener("input", () => {
       prefs.alarmVolume = Number(alarmVolRange.value);
       alarmVolVal.textContent = `${Math.round(prefs.alarmVolume * 100)}%`;
-      localStorage.setItem("alarmVolume", String(prefs.alarmVolume));
       if (playGain && audioCtx && alarmActive) {
         playGain.gain.setValueAtTime(prefs.alarmVolume, audioCtx.currentTime);
       }
@@ -2946,6 +3227,16 @@
     });
 
     resetBtn.addEventListener("click", async () => {
+      if (resetBtn.dataset.armed !== "1") {
+        resetBtn.dataset.armed = "1";
+        resetBtn.textContent = "もう一度押すと消去";
+        clearTimeout(resetBtn._disarm);
+        resetBtn._disarm = setTimeout(() => { delete resetBtn.dataset.armed; resetBtn.textContent = "リセット"; }, 4000);
+        return;
+      }
+      clearTimeout(resetBtn._disarm);
+      delete resetBtn.dataset.armed;
+      resetBtn.textContent = "リセット";
       stopPlaybackOnly();
       const response = await fetch("/api/reset", { method: "POST" });
       if (!response.ok) { metaText.textContent = "リセットできませんでした"; return; }
@@ -2971,6 +3262,918 @@
       if (document.visibilityState === "visible") requestWakeLock();
     });
     requestWakeLock();
+
+    /* ===== Apple StandBy UI Controller ===== */
+    (() => {
+      const RING_CIRC = 150.8;
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+      const historyOpenBtn = document.getElementById("historyOpenBtn");
+      const dockChatBtn = document.getElementById("dockChatBtn");
+      const dialogueSheet = document.getElementById("dialogueSheet");
+      const closeDialogueBtn = document.getElementById("closeDialogueBtn");
+      const speechSheet = document.getElementById("speechSheet");
+      const speechCaption = document.getElementById("speechCaption");
+      const stopBubbleBtn = document.getElementById("stopBubbleBtn");
+      const rightPane = document.getElementById("rightPane");
+      const recActions = document.getElementById("recActions");
+      const recSendBtn = document.getElementById("recSendBtn");
+      const recCancelBtn = document.getElementById("recCancelBtn");
+      const timerRing = document.getElementById("timerRing");
+      const timerRingFill = document.getElementById("timerRingFill");
+      const timerRingTxt = document.getElementById("timerRingTxt");
+      const todoRing = document.getElementById("todoRing");
+      const todoRingFill = document.getElementById("todoRingFill");
+      const todoRingTxt = document.getElementById("todoRingTxt");
+      const lightRing = document.getElementById("lightRing");
+      const lightRingFill = document.getElementById("lightRingFill");
+      const acRing = document.getElementById("acRing");
+      const acRingFill = document.getElementById("acRingFill");
+      const timelineRail = document.getElementById("timelineRail");
+      const dockMailBtn = document.getElementById("dockMailBtn");
+      const dockSbBtn = document.getElementById("dockSbBtn");
+      const dockAddTaskBtn = document.getElementById("dockAddTaskBtn");
+
+      // 1. Light / Dark theme toggle
+      function applyStandbyTheme(light) {
+        document.body.classList.toggle("light-theme", light);
+        document.getElementById("themeState").textContent = light ? "オン" : "オフ";
+        document.getElementById("echoTheme").setAttribute("aria-pressed", String(light));
+        prefs.standbyTheme = light ? "light" : "dark";
+        if (themeIcon) {
+          themeIcon.innerHTML = light
+            ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+      applyStandbyTheme(prefs.standbyTheme === "light");
+      document.getElementById("echoTheme").onclick = () => themeToggleBtn.click();
+      themeToggleBtn?.addEventListener("click", () => {
+        applyStandbyTheme(!document.body.classList.contains("light-theme"));
+      });
+
+      // 2. Slide-over dialogue & text drawer
+      function openDialogue() {
+        if (!dialogueSheet) return;
+        dialogueSheet.inert = false;
+        dialogueSheet.classList.add("open");
+        dialogueSheet.setAttribute("aria-hidden", "false");
+        chatScroll.scrollTop = chatScroll.scrollHeight;
+        backdrop?.classList.add("open");
+      }
+      function closeDialogue() {
+        if (!dialogueSheet) return;
+        dialogueSheet.classList.remove("open");
+        dialogueSheet.setAttribute("aria-hidden", "true");
+        dialogueSheet.inert = true;
+      }
+      historyOpenBtn?.addEventListener("click", openDialogue);
+      dockChatBtn?.addEventListener("click", () => {
+        openDialogue();
+        if (!document.body.classList.contains("echo")) setTimeout(() => textInput?.focus(), 180);
+      });
+      closeDialogueBtn?.addEventListener("click", () => {
+        closeDialogue();
+        if (!settingsSheet?.classList.contains("open")) backdrop?.classList.remove("open");
+      });
+      backdrop?.addEventListener("click", closeDialogue);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && dialogueSheet?.classList.contains("open")) {
+          closeDialogue();
+          backdrop?.classList.remove("open");
+        }
+      });
+
+      // 3. Right pane tap-to-talk & recording pills + tap wave ripple
+      rightPane?.addEventListener("click", (e) => {
+        if (e.target.closest("#recActions")) return;
+        if (rightPane) {
+          const rect = rightPane.getBoundingClientRect();
+          const wave = document.createElement("span");
+          wave.className = "tap-wave";
+          wave.style.left = `${e.clientX ? e.clientX - rect.left : rect.width / 2}px`;
+          wave.style.top = `${e.clientY ? e.clientY - rect.top : rect.height * 0.45}px`;
+          rightPane.appendChild(wave);
+          setTimeout(() => wave.remove(), 700);
+        }
+        handleMainTap();
+      });
+      recSendBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleMainTap();
+      });
+      recCancelBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        textCancelBtn?.click();
+      });
+      stopBubbleBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (callState === "recording" || callState === "thinking") {
+          textCancelBtn?.click();
+        } else {
+          stopPlaybackOnly();
+          setCallState("idle");
+        }
+      });
+
+      // 4. Hook callState & chatFeed into StandBy speechSheet
+      let replyTimeout;
+      document.addEventListener("wakeConfirmed", () => {
+        syncStandbySpeech(callState);
+        closePopover();
+        closeDialogue();
+        closeSheets();
+        backdrop.classList.remove("open");
+      });
+      function syncStandbySpeech(next) {
+        clearTimeout(replyTimeout);
+        const active = next === "recording" || next === "thinking" || next === "speaking";
+        document.body.classList.toggle("standby-speaking", active);
+        if (speechSheet) speechSheet.hidden = !active;
+        document.getElementById("echoPrompt").textContent =
+          next === "speaking" ? "読み上げを停止" : next === "thinking" ? "考え中…" :
+          next === "listening" && hfActive ? "「ちょっと聞いて」" : "タップで話す";
+        document.querySelector(".echo-talk").disabled = next === "thinking";
+        if (recActions) recActions.hidden = next !== "recording";
+        document.querySelectorAll(".echo-device button").forEach(button => {
+          button.disabled = next === "thinking" || next === "recording";
+        });
+        if (speechCaption) {
+          speechCaption.scrollTop = 0;
+          if (next === "recording") speechCaption.textContent = "聞いてるよ。";
+          else if (next === "thinking") speechCaption.textContent = "考え中…";
+          else if (next === "speaking") {
+            const last = [...historyItems].reverse().find((m) => m.role === "ai" || m.role === "assistant");
+            speechCaption.textContent = replyAcc || last?.text || "読み上げ中…";
+          }
+        }
+      }
+      const origSetCallState = setCallState;
+      setCallState = function(next) {
+        origSetCallState(next);
+        syncStandbySpeech(callState);
+      };
+      syncStandbySpeech(callState);
+
+      const origRenderChatFeed = renderChatFeed;
+      renderChatFeed = function(streamingText = null, animateLast = false) {
+        origRenderChatFeed(streamingText, animateLast);
+        if (!speechCaption) return;
+        if (streamingText !== null) {
+          speechCaption.textContent = streamingText === "……" ? "考え中…" : streamingText || "…";
+        } else {
+          const last = [...historyItems].reverse().find((m) => m.role === "ai" || m.role === "assistant");
+          if (last?.text && callState === "speaking") speechCaption.textContent = last.text;
+        }
+      };
+
+      // Keep silent replies readable after the stream ends.
+      document.addEventListener("echoReply", ({detail}) => {
+        if (!document.body.classList.contains("echo") || !isReadyState()) return;
+        document.body.classList.add("standby-speaking");
+        speechCaption.textContent = detail;
+        speechSheet.hidden = false;
+        replyTimeout = setTimeout(() => syncStandbySpeech(callState), 6500);
+      });
+
+      // 5. Timer ring sync & toggle
+      const padTime = n => String(n).padStart(2, "0");
+      const maxMinutes = 99 * 60 + 59;
+      function durationLabel(minutes) {
+        const hours = Math.floor(minutes / 60);
+        return (hours ? hours + "時間" : "") + (minutes % 60 ? minutes % 60 + "分" : "");
+      }
+      function finishLabel(minutes, now = new Date()) {
+        const end = new Date(now.getTime() + minutes * 60000);
+        const tomorrow = new Date(now);
+        tomorrow.setDate(now.getDate() + 1);
+        const day = end.toDateString() === now.toDateString() ? ""
+          : end.toDateString() === tomorrow.toDateString() ? "明日 " : (end.getMonth() + 1) + "/" + end.getDate() + " ";
+        return day + padTime(end.getHours()) + ":" + padTime(end.getMinutes()) + " 終了";
+      }
+      let lastTimerMins = 5;
+      function updateTimerRing() {
+        if (!timerRingFill || !timerRingTxt) return;
+        const list = Array.isArray(syncedTimers) ? syncedTimers : [];
+        if (list.length > 1) timerRing.dataset.count = list.length;
+        else delete timerRing.dataset.count;
+        if (list.length === 0) {
+          timerRingTxt.textContent = lastTimerMins < 60 ? lastTimerMins + "分" : Math.floor(lastTimerMins / 60) + "h" + padTime(lastTimerMins % 60);
+          timerRing.setAttribute("aria-label", durationLabel(lastTimerMins) + "タイマー");
+          timerRingFill.style.strokeDashoffset = String(RING_CIRC);
+          timerRing?.setAttribute("aria-pressed", "false");
+          return;
+        }
+        const t = list[0];
+        const elapsed = (performance.now() - syncedTimersAtMs) / 1000;
+        const rem = Math.max(0, Math.round(t._baseRem - elapsed));
+        const total = t.created_at ? Math.max(1, t.fire_at - t.created_at) : Math.max(rem, lastTimerMins * 60);
+        const ratio = Math.min(1, Math.max(0, rem / total));
+        const m = Math.floor(rem / 60);
+        const s = rem % 60;
+        timerRingTxt.textContent = m >= 60 ? Math.floor(m / 60) + "h" + padTime(m % 60) : m + ":" + padTime(s);
+        timerRing.setAttribute("aria-label", "タイマー 残り" + durationLabel(m) + s + "秒");
+        timerRingFill.style.strokeDashoffset = (RING_CIRC * (1 - ratio)).toFixed(1);
+        timerRing?.setAttribute("aria-pressed", "true");
+      }
+      const origRenderTimerBadge = renderTimerBadge;
+      renderTimerBadge = function() {
+        origRenderTimerBadge();
+        updateTimerRing();
+      };
+      updateTimerRing();
+      setInterval(() => {
+        if (Array.isArray(syncedTimers) && syncedTimers.length > 0) updateTimerRing();
+      }, 1000);
+
+      const actionPopover = document.getElementById("actionPopover");
+      const modal = document.getElementById("echoModal");
+      const layout = document.querySelector(".layout");
+      const popoverHome = actionPopover.parentElement;
+      // Reuse the tapped glyph in the menu, including when touch does not move focus.
+      const menuIcons = {
+        timer: "#timerRing .echo-timer-icon", addTask: "#dockAddTaskBtn svg",
+        "照明": "#lightRing .ring-center svg", "エアコン": "#acRing .ring-center svg",
+        more: "#echoMore svg", mail: "#dockMailBtn svg", "家電一覧": "#dockSbBtn svg",
+      };
+      let returnFocus;
+      let activePopoverKey = null;
+      let finishTicker;
+      function closePopover() {
+        if (!actionPopover) return;
+        actionPopover.hidden = true;
+        actionPopover.innerHTML = "";
+        activePopoverKey = null;
+        clearInterval(finishTicker);
+        if (!modal.hidden) {
+          modal.hidden = true;
+          layout.inert = false;
+          popoverHome.append(actionPopover);
+          actionPopover.removeAttribute("aria-modal");
+          returnFocus?.focus({preventScroll: true});
+        }
+      }
+      function openPopover(key, titleText, buildBody) {
+        if (!actionPopover) return;
+        if (!actionPopover.hidden && activePopoverKey === key) {
+          closePopover();
+          return;
+        }
+        activePopoverKey = key;
+        actionPopover.innerHTML = "";
+        const head = document.createElement("div");
+        head.className = "popover-head";
+        const title = document.createElement("span");
+        title.className = "popover-title";
+        title.textContent = titleText;
+        const source = menuIcons[key] && document.querySelector(menuIcons[key]);
+        if (source && document.body.classList.contains("echo")) {
+          const glyph = source.cloneNode(true);
+          glyph.setAttribute("aria-hidden", "true");
+          title.prepend(glyph);
+          const origin = source.closest("button").getBoundingClientRect();
+          const bounds = layout.getBoundingClientRect();
+          const x = origin.width ? origin.left + origin.width / 2 - bounds.left : bounds.width / 2;
+          actionPopover.style.setProperty("--menu-x", (x / bounds.width * 100) + "%");
+        } else {
+          actionPopover.style.removeProperty("--menu-x");
+        }
+        actionPopover.dataset.menu = key;
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "popover-close";
+        closeBtn.setAttribute("aria-label", "閉じる");
+        closeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+        closeBtn.addEventListener("click", closePopover);
+        head.append(title, closeBtn);
+        actionPopover.appendChild(head);
+        buildBody(actionPopover);
+        actionPopover.hidden = false;
+        actionPopover.setAttribute("aria-label", titleText);
+        if (key === "timer" || document.body.classList.contains("echo")) {
+          if (modal.hidden) returnFocus = document.activeElement;
+          modal.append(actionPopover);
+          modal.hidden = false;
+          layout.inert = true;
+          actionPopover.setAttribute("aria-modal", "true");
+          closeBtn.focus({preventScroll: true});
+        }
+      }
+      modal.addEventListener("click", e => {
+        if (e.target === modal) closePopover();
+      });
+      echoViewport.addListener(closePopover);
+      document.addEventListener("click", (e) => {
+        if (!modal.hidden) return;
+        if (!actionPopover || actionPopover.hidden) return;
+        if (e.target.closest("#actionPopover, .rings-col, .circle-dock, #timelineRail .pop-chip")) return;
+        closePopover();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closePopover();
+      });
+
+      let lastTimerSound = true;
+      const TIMER_ACTIONS = {
+        none: { label: "なし", action: null },
+        desk_on: { label: "デスク ON", action: { type: "switchbot", device: "デスクランプ", command: "turnOn" } },
+        desk_off: { label: "デスク OFF", action: { type: "switchbot", device: "デスクランプ", command: "turnOff" } },
+        floor_on: { label: "フロア ON", action: { type: "switchbot", device: "フロアランプ", command: "turnOn" } },
+        floor_off: { label: "フロア OFF", action: { type: "switchbot", device: "フロアランプ", command: "turnOff" } },
+        ac_on: { label: "空調 ON", action: { type: "switchbot", device: "エアコン", command: "turnOn" } },
+        ac_off: { label: "空調 OFF", action: { type: "switchbot", device: "エアコン", command: "turnOff" } },
+      };
+
+      async function timerRequest(path, payload) {
+        const response = await fetch("/api/timers" + path, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) throw Error("timer request failed");
+        return response.json();
+      }
+
+      function buildTimer(root, timer) {
+        clearInterval(finishTicker);
+        root.querySelector(".timer-editor")?.remove();
+        root.querySelector(".timer-status")?.remove();
+        let minutes = timer ? Math.ceil((timer._baseRem - (performance.now() - syncedTimersAtMs) / 1000) / 60) : lastTimerMins;
+        const panel = document.createElement("div");
+        panel.className = "timer-editor";
+        panel.innerHTML = `
+          <div class="dial" role="slider" tabindex="0" aria-label="タイマー時間" aria-valuemin="1" aria-valuemax="${maxMinutes}">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="100" cy="100" r="87" stroke="var(--track)" stroke-width="10"/>
+              <circle class="dial-progress" cx="100" cy="100" r="87" stroke="var(--accent)" stroke-width="10"
+                stroke-linecap="round" pathLength="60" transform="rotate(-90 100 100)"/>
+              <circle cx="100" cy="100" r="72" stroke="var(--muted)" stroke-width="5" pathLength="60" stroke-dasharray=".22 4.78"/>
+              <circle class="dial-thumb" cx="100" cy="13" r="10" fill="var(--accent)" stroke="var(--panel)" stroke-width="3"/>
+            </svg>
+            <div class="dial-value"><strong></strong><span>時間　 分</span></div>
+          </div>
+          <div class="timer-options">
+            <output class="timer-finish"></output>
+            <label>終了音<input type="checkbox" class="switch"></label>
+            <label class="timer-link">終了時の家電操作<select></select></label>
+            <div class="timer-buttons">
+              <button class="timer-start">${timer ? "変更" : "開始"}</button>
+            </div>
+          </div>
+          <div class="dial-steps">
+            <button data-step="-60" aria-label="1時間減らす">−1時間</button>
+            <button data-step="-1" aria-label="1分減らす">−1分</button>
+            <button data-step="1" aria-label="1分増やす">＋1分</button>
+            <button data-step="60" aria-label="1時間増やす">＋1時間</button>
+          </div>`;
+        root.append(panel);
+        const dial = panel.querySelector(".dial");
+        const finish = panel.querySelector(".timer-finish");
+        if (timer?.fire_at) {
+          const end = new Date(timer.fire_at * 1000);
+          finish.title = "現在の終了時刻 " + padTime(end.getHours()) + ":" + padTime(end.getMinutes());
+        }
+        const steps = panel.querySelectorAll("[data-step]");
+        function drawFinish() {
+          const label = finishLabel(minutes);
+          if (finish.textContent !== label) finish.textContent = label;
+        }
+        function chooseMinutes(value) {
+          minutes = Math.max(1, Math.min(maxMinutes, value));
+          const part = minutes % 60;
+          dial.querySelector("strong").textContent = padTime(Math.floor(minutes / 60)) + ":" + padTime(part);
+          dial.setAttribute("aria-valuenow", minutes);
+          dial.setAttribute("aria-valuetext", durationLabel(minutes));
+          dial.querySelector(".dial-progress").setAttribute("stroke-dasharray", (part || 60) + " 60");
+          dial.querySelector(".dial-thumb").setAttribute("transform", "rotate(" + part * 6 + " 100 100)");
+          root.style.setProperty("--hand-angle", minutes * 6 + "deg");
+          steps.forEach(btn => {
+            const next = minutes + Number(btn.dataset.step);
+            btn.disabled = next < 1 || next > maxMinutes;
+          });
+          drawFinish();
+        }
+        chooseMinutes(minutes);
+        finishTicker = setInterval(drawFinish, 1000);
+        // Taps select a minute. A continuous drag across twelve carries into the adjacent hour.
+        let previous = null;
+        function turn(e) {
+          const box = dial.getBoundingClientRect();
+          const x = e.clientX - box.left - box.width / 2;
+          const y = e.clientY - box.top - box.height / 2;
+          if (Math.hypot(x, y) < box.width * .25) return;
+          const mark = (Math.round(Math.atan2(x, -y) * 30 / Math.PI) + 60) % 60;
+          if (previous === null) {
+            chooseMinutes((Math.floor(minutes / 60) * 60 + mark) || 60);
+          } else {
+            const delta = (mark - previous + 90) % 60 - 30;
+            chooseMinutes(minutes + delta);
+          }
+          previous = mark;
+        }
+        dial.onpointerdown = e => {
+          if (!e.isPrimary) return;
+          previous = null;
+          dial.setPointerCapture(e.pointerId);
+          turn(e);
+        };
+        dial.onpointermove = e => { if (dial.hasPointerCapture(e.pointerId)) turn(e); };
+        dial.onkeydown = e => {
+          const targets = { ArrowUp: minutes + 1, ArrowRight: minutes + 1, ArrowDown: minutes - 1,
+            ArrowLeft: minutes - 1, Home: 1, End: maxMinutes, PageUp: minutes + 60, PageDown: minutes - 60 };
+          if (Object.prototype.hasOwnProperty.call(targets, e.key)) { e.preventDefault(); chooseMinutes(targets[e.key]); }
+        };
+        steps.forEach(btn => { btn.onclick = () => chooseMinutes(minutes + Number(btn.dataset.step)); });
+        const sound = panel.querySelector("input");
+        sound.checked = timer ? !timer.silent : lastTimerSound;
+        const select = panel.querySelector("select");
+        for (const [key, {action}] of Object.entries(TIMER_ACTIONS)) {
+          select.add(new Option(action ? action.device + (action.command === "turnOn" ? "をつける" : "を消す") : "操作しない", key));
+        }
+        const matchingKey = Object.keys(TIMER_ACTIONS).find(key => {
+          const action = TIMER_ACTIONS[key].action;
+          return action && action.device === timer?.action?.device && action.command === timer?.action?.command;
+        });
+        if (timer?.action && !matchingKey) select.add(new Option("現在の操作を維持", "keep"));
+        select.value = timer?.action ? matchingKey || "keep" : "none";
+        const start = panel.querySelector(".timer-start");
+        const status = document.createElement("div");
+        status.className = "timer-status";
+        status.setAttribute("role", "alert");
+        root.append(status);
+        async function submit(stopOnly) {
+          if (panel.inert || panel.hasAttribute("aria-busy")) return;
+          panel.setAttribute("aria-busy", "true");
+          panel.inert = true;
+          const picker = root.querySelector(".timer-picker");
+          if (picker) picker.disabled = true;
+          status.textContent = "";
+          let created = false;
+          try {
+            if (timer && !syncedTimers.some(t => t.id === timer.id)) {
+              status.textContent = "このタイマーは終了しました。";
+              return;
+            }
+            if (!stopOnly) {
+              const action = select.value === "keep" ? timer.action : TIMER_ACTIONS[select.value].action;
+              const duration = durationLabel(minutes);
+              const label = timer && !/^[0-9時間分]+タイマー$/.test(timer.label) ? timer.label : duration + "タイマー";
+              await timerRequest("", { seconds: minutes * 60, label, silent: !sound.checked, action,
+                kind: timer?.kind || "alarm", notify_discord: timer?.notify_discord || false });
+              created = true;
+              lastTimerMins = minutes;
+              lastTimerSound = sound.checked;
+            }
+            if (timer) await timerRequest("/cancel", { id: timer.id });
+            if (root.contains(panel)) closePopover();
+          } catch {
+            status.textContent = created ? "新しいタイマーを開始しました。元の停止を確認してください。" : "通信できません。タイマーの状態を確認してください。";
+          } finally {
+            await syncState();
+            panel.inert = false;
+            if (picker) picker.disabled = false;
+            panel.removeAttribute("aria-busy");
+          }
+        }
+        start.onclick = () => submit(false);
+        if (timer) {
+          const stop = document.createElement("button");
+          stop.textContent = "停止";
+          stop.onclick = () => submit(true);
+          start.before(stop);
+        }
+      }
+
+      timerRing.addEventListener("click", () => {
+        const first = syncedTimers[0];
+        openPopover("timer", first ? "タイマー" : "タイマー設定", root => {
+          if (first) {
+            const picker = document.createElement("select");
+            picker.className = "timer-picker";
+            picker.setAttribute("aria-label", "操作するタイマー");
+            for (const timer of syncedTimers) {
+              const end = new Date(timer.fire_at * 1000);
+              const time = padTime(end.getHours()) + ":" + padTime(end.getMinutes());
+              picker.add(new Option(time + "　" + timer.label, timer.id));
+            }
+            picker.add(new Option("＋ 新しいタイマー", ""));
+            picker.onchange = () => {
+              const selected = syncedTimers.find(t => t.id === picker.value);
+              if (picker.value && !selected) { closePopover(); return; }
+              buildTimer(root, selected);
+            };
+            root.querySelector(".popover-title").after(picker);
+          }
+          buildTimer(root, first);
+        });
+      });
+
+      // 6. SwitchBot quick rings (Light / AC)
+      // No device state is synced, so offer explicit power commands.
+      function echoDeviceMenu(devices) {
+        const title = devices.every(device => device.ring === lightRing) ? "照明"
+          : devices.length === 1 ? devices[0].name : "家電一覧";
+        openPopover(title, title, root => {
+          for (const device of devices) {
+            const row = document.createElement("div");
+            row.className = "echo-device";
+            const name = document.createElement("span");
+            name.textContent = devices.length === 1 ? "電源" : device.name;
+            row.append(name);
+            for (const command of ["つける", "消す"]) {
+              const button = document.createElement("button");
+              button.className = "pop-chip";
+              button.textContent = command;
+              button.setAttribute("aria-label", device.name + "を" + command);
+              button.disabled = ["thinking", "recording"].includes(callState);
+              button.onclick = () => {
+                closePopover();
+                sendTextStream(device.name + (command === "つける" ? "をつけて" : "を消して"));
+              };
+              row.append(button);
+            }
+            root.append(row);
+          }
+        });
+      }
+      const echoDevices = [
+        { name: "デスクランプ", ring: lightRing },
+        { name: "フロアランプ", ring: lightRing },
+        { name: "エアコン", ring: acRing },
+      ];
+      function bindDeviceRing(btn, fill, onText, offText) {
+        if (!btn || !fill) return;
+        btn.addEventListener("click", async () => {
+          if (document.body.classList.contains("echo")) return echoDeviceMenu(echoDevices.filter(d => d.ring === btn));
+          const nextOn = btn.getAttribute("aria-pressed") !== "true";
+          btn.setAttribute("aria-pressed", String(nextOn));
+          fill.style.strokeDashoffset = nextOn ? "0" : String(RING_CIRC);
+          try {
+            await fetch("/api/chat/text", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: nextOn ? onText : offText }),
+            });
+          } catch (_) {}
+        });
+      }
+      bindDeviceRing(lightRing, lightRingFill, "照明をつけて", "照明を消して");
+      bindDeviceRing(acRing, acRingFill, "エアコンをつけて", "エアコンを消して");
+
+      // 7. Borderless Timeline & Todo ring
+      let tasks = [];
+      let revision = 0;
+      let tasksFromMuse = false;
+      let taskSyncError = "";
+      let busy = false;
+      let ready = false;
+      function applyTaskState(state) {
+        const hadError = Boolean(taskSyncError);
+        taskSyncError = "";
+        if (state.revision === revision && ready && !hadError) return;
+        revision = state.revision;
+        tasksFromMuse = state.source === "muse";
+        tasks = state.tasks;
+        ready = true;
+        renderTimeline();
+      }
+      async function putTasks(next, expectedRevision) {
+        const res = await fetch("/api/home-tasks", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ revision: expectedRevision, tasks: next }),
+        });
+        if (!res.ok && res.status !== 409) throw new Error("Task save failed");
+        applyTaskState(await res.json());
+        if (res.status === 409) metaText.textContent = "タスクが更新されました。もう一度操作してください。";
+      }
+      async function syncTasks() {
+        if (busy) return;
+        busy = true;
+        try {
+          const res = await fetch("/api/home-tasks", { cache: "no-store" });
+          if (!res.ok) throw new Error("Task sync failed");
+          const current = await res.json();
+          let legacy;
+          try { legacy = JSON.parse(localStorage.getItem("voxmate.standbyTasks")); } catch (_) {}
+          if (current.source !== "muse" && !current.revision && Array.isArray(legacy)) await putTasks(legacy, 0);
+          else applyTaskState(current);
+        } catch (_) {
+          taskSyncError = "タスクを同期できませんでした";
+          renderTimeline();
+        } finally {
+          busy = false;
+        }
+      }
+      async function saveTasks(next) {
+        if (busy || !ready) { renderTimeline(); return; }
+        busy = true;
+        try {
+          await putTasks(structuredClone(next), revision);
+        } catch (_) {
+          ready = false;
+          taskSyncError = "タスクを保存できませんでした";
+          renderTimeline();
+        } finally {
+          busy = false;
+          if (!ready) syncTasks();
+        }
+      }
+      const undoTask = document.getElementById("undoTask");
+      let undoTimeout;
+      function offerUndo() {
+        if (tasksFromMuse) return;
+        if (!document.body.classList.contains("echo")) return;
+        const previous = tasks.map(task => ({ ...task }));
+        const undoRevision = revision + 1;
+        const position = timelineRail.scrollTop;
+        clearTimeout(undoTimeout);
+        undoTask.hidden = false;
+        undoTask.onclick = () => {
+          undoTask.hidden = true;
+          if (busy || !ready || revision !== undoRevision) return;
+          tasks = previous;
+          saveTasks(tasks);
+          renderTimeline();
+          timelineRail.scrollTop = position;
+        };
+        undoTimeout = setTimeout(() => { undoTask.hidden = true; }, 5000);
+      }
+      function updateScrollHint() {
+        timelineRail.classList.toggle("more-below",
+          timelineRail.scrollHeight > timelineRail.clientHeight + timelineRail.scrollTop + 1);
+      }
+      timelineRail.addEventListener("scroll", updateScrollHint, { passive: true });
+      window.addEventListener("resize", updateScrollHint);
+      if (window.ResizeObserver) new ResizeObserver(updateScrollHint).observe(timelineRail);
+      function renderTimeline() {
+        if (!timelineRail) return;
+        timelineRail.innerHTML = "";
+        requestAnimationFrame(updateScrollHint);
+        if (taskSyncError) {
+          const status = document.createElement("div");
+          status.className = "setting-help";
+          status.setAttribute("role", "status");
+          status.textContent = taskSyncError;
+          timelineRail.append(status);
+        }
+        if (!tasks.length) {
+          const add = document.createElement("button");
+          add.className = "pop-chip";
+          add.textContent = "＋ タスクを追加";
+          add.onclick = () => todoRing.click();
+          timelineRail.append(add);
+        }
+        tasks.forEach((task, idx) => {
+          const wrap = document.createElement("div");
+          wrap.style.setProperty("--task-order", task.done ? 2400 : Number((task.time || "23:59").replace(":", "")));
+          wrap.className = "tl-row-wrap" + (task.done ? " done" : "");
+          const toggleDone = () => {
+            offerUndo();
+            if (busy || !ready) return;
+            tasks[idx].done = !tasks[idx].done;
+            saveTasks(tasks);
+            renderTimeline();
+            const updated = timelineRail.children[idx];
+            if (task.done && document.body.classList.contains("echo") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              updated.querySelector(".tl-check").animate([{transform:"scale(.7)"},{transform:"scale(1.25)"},{transform:"scale(1)"}], 300);
+            }
+          };
+          const check = document.createElement("button");
+          check.type = "button";
+          check.className = "tl-check";
+          check.setAttribute("aria-label", task.done ? "未完了に戻す" : "完了にする");
+          check.innerHTML = task.done
+            ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+            : "";
+          check.addEventListener("click", toggleDone);
+
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "tl-item";
+          row.innerHTML = `<span class="tl-title"></span><span class="tl-time"></span>`;
+          row.querySelector(".tl-title").textContent = task.title || "";
+          row.querySelector(".tl-time").textContent = task.time || "--:--";
+          row.addEventListener("click", toggleDone);
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "tl-del";
+          del.setAttribute("aria-label", "削除");
+          del.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            offerUndo();
+            if (busy || !ready) return;
+            tasks.splice(idx, 1);
+            saveTasks(tasks);
+            renderTimeline();
+          });
+          wrap.append(check, row);
+          if (!tasksFromMuse) wrap.append(del);
+          timelineRail.appendChild(wrap);
+        });
+        const doneCount = tasks.filter((t) => t.done).length;
+        if (todoRingTxt) todoRingTxt.textContent = `${doneCount}/${tasks.length}`;
+        if (todoRingFill) {
+          const ratio = tasks.length ? doneCount / tasks.length : 0;
+          todoRingFill.style.strokeDashoffset = (RING_CIRC * (1 - ratio)).toFixed(1);
+        }
+      }
+      renderTimeline();
+      syncTasks();
+      setInterval(syncTasks, 2000);
+
+      function openTodoMenu(key) {
+        openPopover(key, "タスク管理", (root) => {
+          const form = document.createElement("form");
+          form.className = "pop-form";
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          const timeInput = document.createElement("input");
+          timeInput.type = "time";
+          timeInput.className = "pop-input time";
+          timeInput.value = `${hh}:${mm}`;
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.className = "pop-input text";
+          timeInput.setAttribute("aria-label", "時刻");
+          titleInput.setAttribute("aria-label", "タスク名");
+          titleInput.placeholder = "タスク名…";
+          titleInput.required = true;
+          if (tasksFromMuse) titleInput.maxLength = 120;
+          const addBtn = document.createElement("button");
+          addBtn.type = "submit";
+          addBtn.className = "pop-chip primary";
+          addBtn.textContent = "追加";
+          form.append(timeInput, titleInput, addBtn);
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const val = titleInput.value.trim();
+            if (!val) return;
+            offerUndo();
+            if (busy || !ready) return;
+            tasks.push({ time: timeInput.value || `${hh}:${mm}`, title: val, done: false });
+            saveTasks(tasks);
+            renderTimeline();
+            closePopover();
+            timelineRail.lastElementChild?.scrollIntoView({block: "nearest"});
+          });
+          root.appendChild(form);
+          if (document.body.classList.contains("echo") && key === "todo") {
+            const menuRevision = revision;
+            tasks.forEach((task, index) => {
+              const row = document.createElement("div");
+              row.className = "echo-task";
+              const label = document.createElement("span");
+              label.textContent = task.time + "　" + task.title;
+              const remove = document.createElement("button");
+              remove.className = "pop-chip danger";
+              remove.textContent = "削除";
+              remove.onclick = () => {
+                offerUndo();
+                if (busy || !ready || revision !== menuRevision) {
+                  openTodoMenu(key);
+                  return;
+                }
+                tasks.splice(index, 1);
+                saveTasks(tasks);
+                renderTimeline();
+                closePopover();
+              };
+              row.append(label);
+              if (!tasksFromMuse) row.append(remove);
+              root.append(row);
+            });
+          }
+
+          const doneCount = tasks.filter((t) => t.done).length;
+          if (!tasksFromMuse && doneCount > 0) {
+            const chips = document.createElement("div");
+            chips.className = "popover-chips";
+            const clearBtn = document.createElement("button");
+            clearBtn.type = "button";
+            clearBtn.className = "pop-chip danger";
+            clearBtn.textContent = `完了済み (${doneCount}) を削除`;
+            clearBtn.addEventListener("click", () => {
+              offerUndo();
+              if (busy || !ready) return;
+              tasks = tasks.filter((t) => !t.done);
+              saveTasks(tasks);
+              renderTimeline();
+              closePopover();
+            });
+            chips.appendChild(clearBtn);
+            root.appendChild(chips);
+          }
+          if (key === "addTask" || !document.body.classList.contains("echo")) setTimeout(() => titleInput.focus(), 60);
+        });
+      }
+
+      todoRing?.addEventListener("click", () => openTodoMenu("todo"));
+      dockAddTaskBtn?.addEventListener("click", () => openTodoMenu("addTask"));
+
+      // 8. Dock quick popovers (Mail / SwitchBot)
+      document.getElementById("echoMore").addEventListener("click", () => {
+        openPopover("more", "その他", root => {
+          for (const [label, target] of [...hiddenShortcuts(), ["メール", dockMailBtn], ["家電一覧", dockSbBtn], ["タスク管理", todoRing]]) {
+            const button = document.createElement("button");
+            button.className = "menu-row";
+            const icon = target === todoRing ? dockAddTaskBtn.querySelector("svg") : target.querySelector(".echo-timer-icon, .ring-center svg:not(.ring-svg), svg:not(.ring-svg)");
+            button.append(icon.cloneNode(true), label);
+            button.onclick = () => { closePopover(); target.click(); };
+            root.append(button);
+          }
+        });
+      });
+      function runDockPrompt(promptText) {
+        if (!textInput || !textSendBtn) return;
+        textInput.value = promptText;
+        textSendBtn.click();
+      }
+      dockMailBtn?.addEventListener("click", () => {
+        openPopover("mail", "メール", (root) => {
+          const chips = document.createElement("div");
+          chips.className = "popover-chips";
+          [
+            {
+              label: "未読を確認",
+              prompt: "未読メールを確認して",
+              icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+            },
+            {
+              label: "重要メール",
+              prompt: "今日の重要なメールはある？",
+              icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+            },
+          ].forEach((item, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pop-chip" + (i === 0 ? " primary" : "");
+            btn.innerHTML = `${item.icon}<span></span>`;
+            btn.querySelector("span").textContent = item.label;
+            btn.addEventListener("click", () => {
+              closePopover();
+              runDockPrompt(item.prompt);
+            });
+            chips.appendChild(btn);
+          });
+          root.appendChild(chips);
+        });
+      });
+      dockSbBtn?.addEventListener("click", () => {
+        if (document.body.classList.contains("echo")) return echoDeviceMenu(echoDevices);
+        openPopover("switchbot", "SwitchBot", (root) => {
+          const grid = document.createElement("div");
+          grid.className = "sb-grid";
+          const devices = [
+            {
+              name: "照明",
+              ring: lightRing,
+              icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>',
+            },
+            {
+              name: "空調",
+              ring: acRing,
+              icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1L19.1 4.9"/></svg>',
+            },
+          ];
+          devices.forEach((dev) => {
+            const tile = document.createElement("button");
+            tile.type = "button";
+            const isOn = dev.ring?.getAttribute("aria-pressed") === "true";
+            tile.className = "sb-tile" + (isOn ? " is-on" : "");
+            tile.innerHTML = `<span class="sb-tile-left">${dev.icon}<span></span></span><span class="sb-state"></span>`;
+            tile.querySelector(".sb-tile-left span").textContent = dev.name;
+            tile.querySelector(".sb-state").textContent = isOn ? "ON" : "OFF";
+            tile.addEventListener("click", () => {
+              dev.ring?.click();
+              const nextOn = dev.ring?.getAttribute("aria-pressed") === "true";
+              tile.classList.toggle("is-on", nextOn);
+              tile.querySelector(".sb-state").textContent = nextOn ? "ON" : "OFF";
+            });
+            grid.appendChild(tile);
+          });
+          root.appendChild(grid);
+
+          const chips = document.createElement("div");
+          chips.className = "popover-chips";
+          const statusBtn = document.createElement("button");
+          statusBtn.type = "button";
+          statusBtn.className = "pop-chip primary";
+          statusBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg><span>部屋の状態を確認</span>';
+          statusBtn.addEventListener("click", () => {
+            closePopover();
+            runDockPrompt("SwitchBotの状態を教えて");
+          });
+          chips.appendChild(statusBtn);
+          root.appendChild(chips);
+        });
+      });
+    })();
   </script>
+  <script src="/static/studio.js"></script>
+  <script src="/static/space-card.js"></script>
+  <script src="/static/space-link.js"></script>
 </body>
 </html>
