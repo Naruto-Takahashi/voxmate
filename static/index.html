@@ -322,7 +322,7 @@
       bottom: -10%;
       object-fit: contain;
       object-position: bottom center;
-      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.24));
       transition: opacity 0.2s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
       transform-origin: bottom center;
       pointer-events: none;
@@ -424,7 +424,7 @@
       aspect-ratio: 541 / 1005;
       max-width: none;
       bottom: -7%;
-      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.24));
       transition: opacity 0.2s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
       transform-origin: bottom center;
       pointer-events: none;
@@ -515,10 +515,11 @@
     .backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(6, 12, 24, 0.44);
+      backdrop-filter: blur(5px);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s;
+      transition: opacity 0.22s ease;
       z-index: 30;
     }
     .backdrop.open { opacity: 1; pointer-events: auto; }
@@ -530,12 +531,14 @@
       bottom: max(10px, env(safe-area-inset-bottom));
       width: 390px;
       max-width: calc(100% - 20px);
-      background: #141B24;
+      background: var(--panel);
+      backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), -12px 0 40px rgba(0, 0, 0, 0.38);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px;
       transform: translateX(110%);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
       z-index: 40;
       display: flex;
       flex-direction: column;
@@ -4138,8 +4141,12 @@
       let returnFocus;
       let activePopoverKey = null;
       let finishTicker;
-      function closePopover() {
+      let popoverCloseTimer = 0;
+      function finalizeClosePopover() {
+        clearTimeout(popoverCloseTimer);
+        popoverCloseTimer = 0;
         if (!actionPopover) return;
+        actionPopover.classList.remove("closing");
         actionPopover.hidden = true;
         actionPopover.innerHTML = "";
         activePopoverKey = null;
@@ -4152,9 +4159,21 @@
           returnFocus?.focus({preventScroll: true});
         }
       }
-      window.voxClosePopover = closePopover;
+      function closePopover(immediate = false) {
+        if (!actionPopover || actionPopover.hidden) return;
+        clearTimeout(popoverCloseTimer);
+        if (immediate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          finalizeClosePopover();
+          return;
+        }
+        actionPopover.classList.add("closing");
+        popoverCloseTimer = setTimeout(finalizeClosePopover, 150);
+      }
+      window.voxClosePopover = () => closePopover(true);
       function openPopover(key, titleText, buildBody) {
         if (!actionPopover) return;
+        clearTimeout(popoverCloseTimer);
+        actionPopover.classList.remove("closing");
         if (!actionPopover.hidden && activePopoverKey === key) {
           closePopover();
           return;

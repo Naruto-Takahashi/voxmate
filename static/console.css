@@ -10,10 +10,10 @@ body {
   --ring-3: #ffd60a;
   --ring-4: #5ac8fa;
   --accent-ink: #041322;
-  --sheet: rgba(16, 28, 48, 0.92);
-  --panel: rgba(16, 28, 48, 0.95);
-  --surface: rgba(255, 255, 255, 0.08);
-  --border: rgba(255, 255, 255, 0.14);
+  --sheet: rgba(16, 28, 48, 0.64);
+  --panel: rgba(16, 28, 48, 0.68);
+  --surface: rgba(255, 255, 255, 0.09);
+  --border: rgba(255, 255, 255, 0.16);
   --text: #f8fafc;
   --aurora-1: rgba(90, 200, 250, 0.24);
   --aurora-2: rgba(56, 139, 253, 0.14);
@@ -32,10 +32,10 @@ body.light-theme {
   --ring-3: #ff9500;
   --ring-4: #007aff;
   --accent-ink: #ffffff;
-  --sheet: rgba(255, 255, 255, 0.94);
-  --panel: rgba(255, 255, 255, 0.96);
+  --sheet: rgba(255, 255, 255, 0.72);
+  --panel: rgba(255, 255, 255, 0.76);
   --surface: rgba(15, 23, 42, 0.06);
-  --border: rgba(15, 23, 42, 0.12);
+  --border: rgba(15, 23, 42, 0.14);
   --text: #0f172a;
   --aurora-1: rgba(125, 211, 252, 0.36);
   --aurora-2: rgba(186, 230, 253, 0.28);
@@ -1013,6 +1013,7 @@ body.echo .layout {
 }
 .echo .dot-app svg, .echo .ring-center svg, .echo-timer-icon { width: 26px; height: 26px; }
 .echo .right-pane .portrait-img { height: 125%; bottom: auto; margin-top: 6%; flex: none; filter: none; }
+.echo .right-pane .avatar-rig { filter: none !important; }
 .echo .echo-talk {
   display: block; position: absolute; bottom: 0; width: 100%; height: 21%;
   padding: 10% 0 0; border: none; color: white; font-size: 15px; cursor: pointer;
@@ -1395,9 +1396,18 @@ body.light-theme .ui-toast {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sheet, .dialogue-sheet, .echo #settingsSheet, .ui-toast, .action-popover {
+  .stage-bg, .standby-snow, .sheet, .dialogue-sheet, .echo #settingsSheet, .ui-toast, .action-popover {
     transition: opacity 0.18s ease !important;
     transform: none !important;
     animation: none !important;
   }
+}
+.action-popover.closing {
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+.speech-sheet:not([hidden]) {
+  animation: sheetSpringIn 0.24s cubic-bezier(0.22, 1.18, 0.36, 1) both;
 }
