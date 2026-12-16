@@ -420,10 +420,10 @@
 
     .avatar-rig {
       position: relative;
-      height: 117%;
+      height: 135%;
       aspect-ratio: 541 / 1005;
-      max-width: 100%;
-      bottom: -14%;
+      max-width: none;
+      bottom: -7%;
       filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
       transition: opacity 0.2s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
       transform-origin: bottom center;
@@ -442,7 +442,7 @@
     .rig-arm-right { transform-origin: 32% 27%; animation: rigArmRight 4.6s ease-in-out infinite; }
     @keyframes rigArmLeft { 50% { transform: rotate(1.1deg); } }
     @keyframes rigArmRight { 50% { transform: rotate(-1.1deg); } }
-    .rig-body-original { clip-path: polygon(43% 23.5%, 58% 23.5%, 60% 28%, 67% 32%, 100% 32%, 100% 100%, 0 100%, 0 32%, 33% 32%, 40% 28%); }
+    .rig-body-original { clip-path: polygon(38% 22.5%, 63% 22.5%, 66% 28%, 75% 32%, 100% 32%, 100% 100%, 0 100%, 0 32%, 25% 32%, 34% 28%); }
     .rig-face-layer { clip-path: polygon(0 0, 100% 0, 100% 21%, 63% 21%, 57% 23%, 49% 24%, 43% 23.7%, 37% 22.3%, 0 21%); }
     .rig-head { position: absolute; inset: 0; transform-origin: 50% 24.5%; animation: rigHeadTurn 5.4s ease-in-out infinite; }
     @keyframes rigHeadTurn { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
