@@ -459,8 +459,16 @@
     @keyframes rigHeadTurn { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
     body.mode-thinking .avatar-rig { animation: none; }
     body.mode-thinking .rig-head { animation: rigThinkHead 4s ease-in-out infinite; }
-    @keyframes rigThinkHead { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.2deg); } }
+    @keyframes rigThinkHead { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(-0.4deg); } }
     body.mode-thinking .rig-pupils { animation: none; transform: translate(1px, -2.5px); }
+    body.mode-speaking .rig-head { animation: rigSpeakHead 2.8s ease-in-out infinite; }
+    @keyframes rigSpeakHead {
+      0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+      25% { transform: rotate(0.4deg) translateY(1.2px); }
+      50% { transform: rotate(1.6deg) translateY(0); }
+      75% { transform: rotate(-0.3deg) translateY(1px); }
+    }
+    body.mode-speaking .rig-arm-left, body.mode-speaking .rig-arm-right { animation-duration: 2.8s; }
     .rig-pupil-mask { position: absolute; inset: 0; -webkit-mask-image: var(--rig-eye-mask, url(/static/rig/whitecul/eye-whites.webp)); mask-image: var(--rig-eye-mask, url(/static/rig/whitecul/eye-whites.webp)); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
     .rig-pupils { animation: rigGaze 8s ease-in-out infinite; }
     @keyframes rigGaze { 0%, 20%, 68%, 100% { transform: translateX(0); } 32%, 48% { transform: translateX(0.55%); } 80%, 90% { transform: translateX(-0.45%); } }
@@ -469,11 +477,17 @@
     .avatar-rig.blinking .rig-open-eyes { opacity: 0; }
     .avatar-rig.blinking .rig-eye-closed { opacity: 1; }
     .avatar-rig.expression-hold .rig-normal-feature { visibility: hidden; }
-    #rigMouth[data-shape="a"] { transform-origin: var(--rig-mouth-a-origin, 49% 21.5%); transform: scale(var(--rig-mouth-a-scale, .84)); }
+    .avatar-rig.expression-hold.rig-sep-expr #rigMouth { visibility: visible; }
+    #rigMouth[data-shape="a"] { transform-origin: var(--rig-mouth-a-origin, 49% 21.5%); transform: scale(var(--rig-mouth-a-scale, 1)); }
     .rig-front-hair { transform-origin: 50% 6%; transform: translateY(-.1%) rotate(var(--hair-lag-top, 0deg)); -webkit-mask-image: linear-gradient(to bottom, #000 13%, transparent 17%); mask-image: linear-gradient(to bottom, #000 13%, transparent 17%); will-change: transform; }
     .rig-front-hair-mid { transform-origin: 50% 10%; transform: translateY(-.1%) rotate(var(--hair-lag-mid, 0deg)); -webkit-mask-image: linear-gradient(to bottom, transparent 13%, #000 17%, #000 20%, transparent 24%); mask-image: linear-gradient(to bottom, transparent 13%, #000 17%, #000 20%, transparent 24%); will-change: transform; }
     .rig-front-hair-tips { transform-origin: 50% 14%; transform: translateY(-.1%) translateX(var(--hair-tip-x, 0px)) rotate(var(--hair-lag-tips, 0deg)); -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 24%); mask-image: linear-gradient(to bottom, transparent 20%, #000 24%); will-change: transform; }
-    .rig-manpu { position: absolute; inset: 0; pointer-events: none; }
+    .rig-front-hair, .rig-front-hair-mid, .rig-front-hair-tips { z-index: 2; }
+    .rig-char-whitecul .rig-open-eyes,
+    .rig-char-whitecul .rig-eye-closed,
+    .rig-char-whitecul .rig-brows,
+    .rig-char-whitecul #rigExpr { z-index: 3; }
+    .rig-manpu { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
     .rig-sweat, .rig-sparkle { position: absolute; opacity: 0; transition: opacity 0.2s ease; }
     .rig-sweat { left: 66%; top: 10%; width: 12%; height: 10%; }
     .rig-sparkle { left: 26%; top: 7%; width: 48%; height: 18%; }
@@ -1108,7 +1122,7 @@
                 <span class="rig-pupil-mask"><img class="rig-pupils" src="/static/rig/whitecul/eye-pupils.webp" alt="" /></span>
               </span>
               <img class="rig-eye-closed rig-normal-feature" src="/static/rig/whitecul/eyes-closed.webp" alt="" />
-              <img class="rig-normal-feature" src="/static/rig/whitecul/brows.webp" alt="" />
+              <img class="rig-normal-feature rig-brows" src="/static/rig/whitecul/brows.webp" alt="" />
               <img class="rig-normal-feature" id="rigMouth" src="/static/rig/whitecul/mouth-closed.webp" alt="" />
               <img id="rigExpr" alt="" hidden />
               <img class="rig-front-hair" src="/static/rig/whitecul/hair.webp" alt="" />
@@ -1338,18 +1352,41 @@
     const rigFrontHair = avatarRig.querySelector(".rig-front-hair");
     const rigFrontHairMid = avatarRig.querySelector(".rig-front-hair-mid");
     const rigFrontHairTips = avatarRig.querySelector(".rig-front-hair-tips");
+    const rigArmLeft = avatarRig.querySelector(".rig-arm-left");
+    const rigArmRight = avatarRig.querySelector(".rig-arm-right");
     const rigMouth = document.getElementById("rigMouth");
     const rigExpr = document.getElementById("rigExpr");
     const RIG_CONFIGS = {
-      "WhiteCUL": { dir: "/static/rig/whitecul", cls: "rig-char-whitecul", mouthAOrigin: "49% 21.5%", mouthAScale: "0.84" },
+      "WhiteCUL": {
+        dir: "/static/rig/whitecul",
+        cls: "rig-char-whitecul",
+        mouthAOrigin: "50% 21.5%",
+        mouthAScale: "1",
+        separatedExpr: true,
+        arms: {
+          happy: ["arm-left-palm", "arm-right-palm"],
+          surprised: ["arm-left-palm", "arm-right-palm"],
+          think: ["arm-left", "arm-right-point"],
+          angry: ["arm-left-back", "arm-right-point"],
+          shy: ["arm-left-back", "arm-right"],
+          troubled: ["arm-left-back", "arm-right"],
+          sad: ["arm-left-back", "arm-right"],
+          pale: ["arm-left-back", "arm-right"],
+          playful: ["arm-left", "arm-right-palm"],
+        },
+      },
       "春日部つむぎ": { dir: "/static/rig/tsumugi", cls: "rig-char-tsumugi", mouthAOrigin: "48% 21.5%", mouthAScale: "0.92" },
     };
+    let activeRigCfg = null;
     let activeRigDir = "/static/rig/whitecul";
     let rigActive = false;
     let rigHairRaf = 0;
     let rigLastMotionAt = 0;
     let rigLaggedHead = 0;
     let rigCurrentMouth = "closed";
+    let rigCurrentArmL = "";
+    let rigCurrentArmR = "";
+    let rigKeepMouthOnExpr = false;
     const portraitFallback = document.getElementById("portraitFallback");
     const speakerNameEl = document.getElementById("speakerName");
     const speakerStyleEl = document.getElementById("speakerStyle");
@@ -1443,6 +1480,7 @@
     let playChain = Promise.resolve();
     let replyAcc = "";
     let currentSentenceExpr = "speak";
+    let currentSentenceIsQuestion = false;
     let exprHoldTimer = null;
     let currentLipsync = null;
     let currentPlayStartCtxTime = 0;
@@ -1482,12 +1520,33 @@
       } catch (_) {}
     }
 
-    function setRigMouth(shape) {
+    function setRigMouth(shape, customPart = "") {
+      if (customPart) {
+        if (rigCurrentMouth !== customPart) {
+          rigMouth.src = `${activeRigDir}/${customPart}.webp`;
+          rigMouth.dataset.shape = "custom";
+          rigCurrentMouth = customPart;
+        }
+        return;
+      }
       const next = ["a", "i", "u", "e", "o"].includes(shape) ? shape : "closed";
       if (next !== rigCurrentMouth) {
         rigMouth.src = `${activeRigDir}/mouth-${next}.webp`;
         rigMouth.dataset.shape = next;
         rigCurrentMouth = next;
+      }
+    }
+
+    function setRigArms(exprBase) {
+      if (!activeRigCfg?.arms) return;
+      const [armL, armR] = activeRigCfg.arms[exprBase] || ["arm-left", "arm-right"];
+      if (armL !== rigCurrentArmL) {
+        rigArmLeft.src = `${activeRigDir}/${armL}.webp`;
+        rigCurrentArmL = armL;
+      }
+      if (armR !== rigCurrentArmR) {
+        rigArmRight.src = `${activeRigDir}/${armR}.webp`;
+        rigCurrentArmR = armR;
       }
     }
 
@@ -1547,6 +1606,7 @@
         avatarRig.classList.remove("blinking", "expression-hold");
         rigExpr.hidden = true;
         setRigMouth("closed");
+        setRigArms("idle");
         return;
       }
       if (expr === "blink") {
@@ -1554,18 +1614,28 @@
         avatarRig.classList.add("blinking");
         rigExpr.hidden = true;
         setRigMouth("closed");
+        setRigArms("idle");
         return;
       }
       if (expr === "speak" || expr.startsWith("speak_")) {
         avatarRig.classList.remove("blinking", "expression-hold");
         rigExpr.hidden = true;
         setRigMouth(expr === "speak" ? "a" : expr.slice(6));
+        setRigArms("speak");
         return;
       }
       avatarRig.classList.remove("blinking");
       avatarRig.classList.add("expression-hold");
       rigExpr.hidden = false;
-      rigExpr.src = `${activeRigDir}/features-${expr}.webp`;
+      setRigArms(base);
+      if (activeRigCfg?.separatedExpr) {
+        rigExpr.src = `${activeRigDir}/expr-face-${base}.webp`;
+        if (!rigKeepMouthOnExpr) {
+          setRigMouth("", `expr-mouth-${expr}`);
+        }
+      } else {
+        rigExpr.src = `${activeRigDir}/features-${expr}.webp`;
+      }
     }
 
     function setExpression(expr, keepHold = false) {
@@ -1641,8 +1711,11 @@
       const wait = 20000 + Math.random() * 16000;
       setTimeout(() => {
         if ((callState === "idle" || callState === "listening") && currentExpr === "idle" && !exprHoldTimer) {
-          if (Math.random() < 0.55) {
+          const r = Math.random();
+          if (r < 0.4) {
             triggerPortraitMotion("anim-nod");
+          } else if (r < 0.7) {
+            triggerPortraitMotion("anim-tilt");
           } else {
             holdExpression("think", 1100);
           }
@@ -1722,18 +1795,22 @@
       Object.values(exprUrls).forEach(url => { const im = new Image(); im.src = url; });
       currentExpr = "idle";
       const rigCfg = RIG_CONFIGS[sp.name] || null;
+      activeRigCfg = rigCfg;
       rigActive = Boolean(rigCfg);
       if (rigActive) {
         activeRigDir = rigCfg.dir;
-        avatarRig.classList.remove("rig-char-whitecul", "rig-char-tsumugi");
+        avatarRig.classList.remove("rig-char-whitecul", "rig-char-tsumugi", "rig-sep-expr");
         avatarRig.classList.add(rigCfg.cls);
+        if (rigCfg.separatedExpr) avatarRig.classList.add("rig-sep-expr");
         avatarRig.style.setProperty("--rig-eye-mask", `url(${activeRigDir}/eye-whites.webp)`);
         avatarRig.style.setProperty("--rig-mouth-a-origin", rigCfg.mouthAOrigin);
         avatarRig.style.setProperty("--rig-mouth-a-scale", rigCfg.mouthAScale);
         avatarRig.querySelector(".rig-back-hair").src = `${activeRigDir}/back-hair.webp`;
         avatarRig.querySelector(".rig-body-original").src = `${activeRigDir}/base-no-arms.webp`;
-        avatarRig.querySelector(".rig-arm-left").src = `${activeRigDir}/arm-left.webp`;
-        avatarRig.querySelector(".rig-arm-right").src = `${activeRigDir}/arm-right.webp`;
+        rigCurrentArmL = "arm-left";
+        rigCurrentArmR = "arm-right";
+        rigArmLeft.src = `${activeRigDir}/arm-left.webp`;
+        rigArmRight.src = `${activeRigDir}/arm-right.webp`;
         avatarRig.querySelector(".rig-face-layer").src = `${activeRigDir}/face.webp`;
         avatarRig.querySelector(".rig-open-eyes img").src = `${activeRigDir}/eye-whites.webp`;
         avatarRig.querySelector(".rig-pupils").src = `${activeRigDir}/eye-pupils.webp`;
@@ -1744,15 +1821,31 @@
         avatarRig.querySelectorAll(".rig-front-hair, .rig-front-hair-mid, .rig-front-hair-tips").forEach(el => {
           el.src = `${activeRigDir}/hair.webp`;
         });
-        [
+        const preloadParts = [
           "back-hair", "base-no-arms", "arm-left", "arm-right", "face", "hair",
           "eye-whites", "eye-pupils", "eyes-closed", "brows",
           "mouth-closed", "mouth-a", "mouth-i", "mouth-u", "mouth-e", "mouth-o",
-          "features-think", "features-happy", "features-happy_c", "features-troubled", "features-troubled_c",
-          "features-surprised", "features-surprised_c", "features-shy", "features-shy_c",
-          "features-angry", "features-angry_c", "features-sad", "features-sad_c",
-          "features-pale", "features-pale_c", "features-playful", "features-playful_c",
-        ].forEach(part => { const im = new Image(); im.src = `${activeRigDir}/${part}.webp`; });
+        ];
+        if (rigCfg.separatedExpr) {
+          preloadParts.push(
+            "arm-left-palm", "arm-left-back", "arm-right-palm", "arm-right-back", "arm-right-point",
+            "expr-face-think", "expr-face-happy", "expr-face-troubled", "expr-face-surprised",
+            "expr-face-shy", "expr-face-angry", "expr-face-sad", "expr-face-pale", "expr-face-playful",
+            "expr-mouth-think", "expr-mouth-happy", "expr-mouth-happy_c",
+            "expr-mouth-troubled", "expr-mouth-troubled_c", "expr-mouth-surprised", "expr-mouth-surprised_c",
+            "expr-mouth-shy", "expr-mouth-shy_c", "expr-mouth-angry", "expr-mouth-angry_c",
+            "expr-mouth-sad", "expr-mouth-sad_c", "expr-mouth-pale", "expr-mouth-pale_c",
+            "expr-mouth-playful", "expr-mouth-playful_c",
+          );
+        } else {
+          preloadParts.push(
+            "features-think", "features-happy", "features-happy_c", "features-troubled", "features-troubled_c",
+            "features-surprised", "features-surprised_c", "features-shy", "features-shy_c",
+            "features-angry", "features-angry_c", "features-sad", "features-sad_c",
+            "features-pale", "features-pale_c", "features-playful", "features-playful_c",
+          );
+        }
+        preloadParts.forEach(part => { const im = new Image(); im.src = `${activeRigDir}/${part}.webp`; });
         portraitImg.style.display = "none";
         avatarRig.hidden = false;
         avatarRig.setAttribute("aria-hidden", "false");
@@ -2510,11 +2603,18 @@
       const closed = currentSentenceExpr + "_c";
       if (exprUrls[closed]) holdExpression(closed, prefs.emotion === 2 ? 1450 : 900);
       else setExpression("idle");
+      setTimeout(() => {
+        if ((callState === "idle" || callState === "listening") && currentExpr === "idle") {
+          setExpression("blink");
+          setTimeout(() => { if (currentExpr === "blink") setExpression("idle"); }, 95);
+        }
+      }, 260);
     }
 
     async function playWavBytes(audioBytes, sentenceText = "", boostVolume = false, explicitExpr = null, lipsync = null) {
       unlockAudio();
       currentLipsync = (Array.isArray(lipsync) && lipsync.length > 0) ? lipsync : null;
+      currentSentenceIsQuestion = /[？?]\s*[」』）)]*\s*$/.test(String(sentenceText || "").trim());
       currentSentenceExpr = (explicitExpr && VALID_SENTENCE_EXPRS.has(explicitExpr))
         ? explicitExpr
         : pickExpressionForText(sentenceText);
@@ -2744,7 +2844,7 @@
     }
 
     function startLipSync() {
-      const gesture = speechGestures[currentSentenceExpr];
+      const gesture = speechGestures[currentSentenceExpr] || (currentSentenceIsQuestion ? "anim-tilt" : (currentSentenceExpr === "speak" ? "anim-nod" : null));
       if (gesture && performance.now() - lastGestureAt > (prefs.motion===2 ? 1300 : 2600)) {
         lastGestureAt = performance.now();
         triggerPortraitMotion(gesture);
@@ -2791,6 +2891,12 @@
           }
           if (currentSentenceExpr === "speak") {
             setExpression(mouthFace(shape, prefs.mouth));
+          } else if (rigActive && activeRigCfg?.separatedExpr && currentSentenceExpr === "happy") {
+            rigKeepMouthOnExpr = true;
+            setExpression("happy");
+            rigKeepMouthOnExpr = false;
+            const vowel = shape === "idle" ? "closed" : shape;
+            setRigMouth(prefs.mouth === 0 && vowel !== "closed" ? "a" : vowel);
           } else {
             const closedExpr = exprUrls[`${currentSentenceExpr}_c`] ? `${currentSentenceExpr}_c` : currentSentenceExpr;
             setExpression(shape === "idle" ? closedExpr : currentSentenceExpr);
