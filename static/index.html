@@ -869,6 +869,7 @@
 </head>
 <body>
   <div class="device-shell">
+    <div id="connBanner" class="conn-banner" role="status" aria-live="polite" hidden></div>
     <div class="stage-bg">
       <svg class="echo-sky" viewBox="0 0 788 394" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -1016,7 +1017,7 @@
       <!-- キャラクターステージ（タップで録音開始） -->
       <section id="rightPane" class="right-pane" aria-label="WhiteCULをタップして話す">
         <div class="stage-signal" aria-hidden="true" hidden><i class="wave-bar"></i><i class="wave-bar"></i><i class="wave-bar"></i><i class="wave-bar"></i><i class="wave-bar"></i></div>
-        <img id="portraitImg" class="portrait-img" src="/api/character/23/portrait?expr=idle&v=ahiru11" alt="キャラクター立ち絵" />
+        <img id="portraitImg" class="portrait-img" src="/api/character/23/portrait?expr=idle&v=ahiru12" alt="キャラクター立ち絵" />
         <div id="portraitFallback" class="portrait-fallback" aria-hidden="true">
           <div class="portrait-fallback-orb">
             <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
@@ -1131,10 +1132,22 @@
         <header class="page-head"><h3>画面</h3><p>ホームの見た目と明るさを変えます。</p></header>
         <button type="button" id="openStudio" class="row-btn link-row"><span>ホームを編集<small>配置・ボタン・表情と動き</small></span><span aria-hidden="true">›</span></button>
         <button type="button" id="echoTheme" class="row-btn">明るい背景<span id="themeState"></span></button>
-        <button id="nightToggle" class="row-btn">
-          <span>ナイトモード</span>
-          <span id="nightState">OFF</span>
-        </button>
+        <div class="night-setting">
+          <div class="night-head">
+            <span id="nightLabel">ナイトモード</span>
+            <div id="nightMode" class="seg" role="radiogroup" aria-labelledby="nightLabel">
+              <button type="button" role="radio" data-night="off">オフ</button>
+              <button type="button" role="radio" data-night="on">オン</button>
+              <button type="button" role="radio" data-night="auto">夜だけ</button>
+            </div>
+          </div>
+          <div id="nightHours" class="night-hours" hidden>
+            <select id="nightStart" aria-label="ナイトモードの開始時刻"></select>
+            <span>から</span>
+            <select id="nightEnd" aria-label="ナイトモードの終了時刻"></select>
+            <span>まで</span>
+          </div>
+        </div>
       </section>
 
       <section class="settings-page" data-section="spaces">
@@ -1233,8 +1246,7 @@
     const modelSelect = document.getElementById("modelSelect");
     const speedRange = document.getElementById("speedRange");
     const speedVal = document.getElementById("speedVal");
-    const nightToggle = document.getElementById("nightToggle");
-    const nightState = document.getElementById("nightState");
+    const nightModeButtons = [...document.querySelectorAll("#nightMode [data-night]")];
     const resetBtn = document.getElementById("resetBtn");
     const volRange = document.getElementById("volRange");
     const volVal = document.getElementById("volVal");
@@ -1462,31 +1474,31 @@
         renderChatFeed();
       }
       exprUrls = {
-        idle: `/api/character/${sp.id}/portrait?expr=idle&v=ahiru11`,
-        blink: `/api/character/${sp.id}/portrait?expr=blink&v=ahiru11`,
-        speak: `/api/character/${sp.id}/portrait?expr=speak&v=ahiru11`,
-        speak_a: `/api/character/${sp.id}/portrait?expr=speak_a&v=ahiru11`,
-        speak_i: `/api/character/${sp.id}/portrait?expr=speak_i&v=ahiru11`,
-        speak_u: `/api/character/${sp.id}/portrait?expr=speak_u&v=ahiru11`,
-        speak_e: `/api/character/${sp.id}/portrait?expr=speak_e&v=ahiru11`,
-        speak_o: `/api/character/${sp.id}/portrait?expr=speak_o&v=ahiru11`,
-        think: `/api/character/${sp.id}/portrait?expr=think&v=ahiru11`,
-        happy: `/api/character/${sp.id}/portrait?expr=happy&v=ahiru11`,
-        happy_c: `/api/character/${sp.id}/portrait?expr=happy_c&v=ahiru11`,
-        troubled: `/api/character/${sp.id}/portrait?expr=troubled&v=ahiru11`,
-        troubled_c: `/api/character/${sp.id}/portrait?expr=troubled_c&v=ahiru11`,
-        surprised: `/api/character/${sp.id}/portrait?expr=surprised&v=ahiru11`,
-        surprised_c: `/api/character/${sp.id}/portrait?expr=surprised_c&v=ahiru11`,
-        shy: `/api/character/${sp.id}/portrait?expr=shy&v=ahiru11`,
-        shy_c: `/api/character/${sp.id}/portrait?expr=shy_c&v=ahiru11`,
-        angry: `/api/character/${sp.id}/portrait?expr=angry&v=ahiru11`,
-        angry_c: `/api/character/${sp.id}/portrait?expr=angry_c&v=ahiru11`,
-        sad: `/api/character/${sp.id}/portrait?expr=sad&v=ahiru11`,
-        sad_c: `/api/character/${sp.id}/portrait?expr=sad_c&v=ahiru11`,
-        pale: `/api/character/${sp.id}/portrait?expr=pale&v=ahiru11`,
-        pale_c: `/api/character/${sp.id}/portrait?expr=pale_c&v=ahiru11`,
-        playful: `/api/character/${sp.id}/portrait?expr=playful&v=ahiru11`,
-        playful_c: `/api/character/${sp.id}/portrait?expr=playful_c&v=ahiru11`,
+        idle: `/api/character/${sp.id}/portrait?expr=idle&v=ahiru12`,
+        blink: `/api/character/${sp.id}/portrait?expr=blink&v=ahiru12`,
+        speak: `/api/character/${sp.id}/portrait?expr=speak&v=ahiru12`,
+        speak_a: `/api/character/${sp.id}/portrait?expr=speak_a&v=ahiru12`,
+        speak_i: `/api/character/${sp.id}/portrait?expr=speak_i&v=ahiru12`,
+        speak_u: `/api/character/${sp.id}/portrait?expr=speak_u&v=ahiru12`,
+        speak_e: `/api/character/${sp.id}/portrait?expr=speak_e&v=ahiru12`,
+        speak_o: `/api/character/${sp.id}/portrait?expr=speak_o&v=ahiru12`,
+        think: `/api/character/${sp.id}/portrait?expr=think&v=ahiru12`,
+        happy: `/api/character/${sp.id}/portrait?expr=happy&v=ahiru12`,
+        happy_c: `/api/character/${sp.id}/portrait?expr=happy_c&v=ahiru12`,
+        troubled: `/api/character/${sp.id}/portrait?expr=troubled&v=ahiru12`,
+        troubled_c: `/api/character/${sp.id}/portrait?expr=troubled_c&v=ahiru12`,
+        surprised: `/api/character/${sp.id}/portrait?expr=surprised&v=ahiru12`,
+        surprised_c: `/api/character/${sp.id}/portrait?expr=surprised_c&v=ahiru12`,
+        shy: `/api/character/${sp.id}/portrait?expr=shy&v=ahiru12`,
+        shy_c: `/api/character/${sp.id}/portrait?expr=shy_c&v=ahiru12`,
+        angry: `/api/character/${sp.id}/portrait?expr=angry&v=ahiru12`,
+        angry_c: `/api/character/${sp.id}/portrait?expr=angry_c&v=ahiru12`,
+        sad: `/api/character/${sp.id}/portrait?expr=sad&v=ahiru12`,
+        sad_c: `/api/character/${sp.id}/portrait?expr=sad_c&v=ahiru12`,
+        pale: `/api/character/${sp.id}/portrait?expr=pale&v=ahiru12`,
+        pale_c: `/api/character/${sp.id}/portrait?expr=pale_c&v=ahiru12`,
+        playful: `/api/character/${sp.id}/portrait?expr=playful&v=ahiru12`,
+        playful_c: `/api/character/${sp.id}/portrait?expr=playful_c&v=ahiru12`,
       };
       Object.values(exprUrls).forEach(url => { const im = new Image(); im.src = url; });
       currentExpr = "idle";
@@ -1594,10 +1606,66 @@
 
     function applyNight() {
       document.body.classList.toggle("night", prefs.night);
-      nightToggle.setAttribute("aria-pressed", String(prefs.night));
-      nightState.textContent = prefs.night ? "オン" : "オフ";
+      const mode = prefs.nightAuto ? "auto" : prefs.night ? "on" : "off";
+      nightModeButtons.forEach(button => button.setAttribute("aria-checked", String(button.dataset.night === mode)));
+      window.voxDrawTheme?.();
     }
     applyNight();
+
+    // 夜間の自動切り替え: 時間帯の境目を越えたときだけ切り替えるので、途中の手動操作は次の境目まで残る
+    const nightHours = document.getElementById("nightHours");
+    const nightStartSel = document.getElementById("nightStart");
+    const nightEndSel = document.getElementById("nightEnd");
+    const clockLabel = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+    for (const sel of [nightStartSel, nightEndSel]) {
+      // 12:00 から始めて 23:30 の次に深夜（0:00〜）が続くように並べる
+      for (const [label, from] of [["夜", 720], ["深夜・朝", 0]]) {
+        const group = document.createElement("optgroup");
+        group.label = label;
+        for (let m = from; m < from + 720; m += 30) group.append(new Option(clockLabel(m), String(m)));
+        sel.append(group);
+      }
+    }
+    function inNightWindow(date = new Date()) {
+      const now = date.getHours() * 60 + date.getMinutes();
+      const start = prefs.nightStart, end = prefs.nightEnd;
+      if (start === end) return false;
+      return start < end ? now >= start && now < end : now >= start || now < end;
+    }
+    let lastNightWindow = null;
+    function checkNightSchedule() {
+      if (!prefs.nightAuto) { lastNightWindow = null; return; }
+      const inside = inNightWindow();
+      if (inside !== lastNightWindow) {
+        lastNightWindow = inside;
+        if (prefs.night !== inside) { prefs.night = inside; applyNight(); }
+      }
+    }
+    function drawNightAuto() {
+      nightHours.hidden = !prefs.nightAuto;
+      nightStartSel.value = String(prefs.nightStart - prefs.nightStart % 30);
+      nightEndSel.value = String(prefs.nightEnd - prefs.nightEnd % 30);
+      applyNight();
+    }
+    nightModeButtons.forEach(button => button.addEventListener("click", () => {
+      const mode = button.dataset.night;
+      prefs.nightAuto = mode === "auto";
+      if (mode !== "auto") prefs.night = mode === "on";
+      lastNightWindow = null;
+      drawNightAuto();
+      checkNightSchedule();
+    }));
+    for (const [sel, keyName] of [[nightStartSel, "nightStart"], [nightEndSel, "nightEnd"]]) {
+      sel.addEventListener("change", () => {
+        prefs[keyName] = Number(sel.value);
+        lastNightWindow = null;
+        drawNightAuto();
+        checkNightSchedule();
+      });
+    }
+    drawNightAuto();
+    checkNightSchedule();
+    setInterval(checkNightSchedule, 30000);
 
     speedRange.value = String(prefs.speed);
     speedVal.textContent = `${prefs.speed.toFixed(2)}x`;
@@ -1958,10 +2026,65 @@
     }
     setInterval(renderTimerBadge, 1000);
 
+    // サーバーと音声エンジンの状態を、画面上部の帯にまとめて出す
+    const connBanner = document.getElementById("connBanner");
+    const connection = { failures: 0, offline: false, voicevox: true, recoveredTimer: 0, retryTimer: 0 };
+    function drawConnBanner(text, kind) {
+      connBanner.hidden = !text;
+      connBanner.textContent = text || "";
+      connBanner.dataset.kind = kind || "";
+    }
+    function refreshConnBanner() {
+      if (connection.offline) {
+        drawConnBanner(navigator.onLine ? "サーバーに接続できません。再接続しています…" : "ネットワークにつながっていません", "error");
+      } else if (!connection.voicevox) {
+        drawConnBanner("声の準備ができていません（VOICEVOX 未接続）", "warn");
+      } else if (!connection.recoveredTimer) {
+        drawConnBanner("");
+      }
+    }
+    // 一時的なお知らせ（Echo のホームでは状態欄が見えないため帯で出す）。接続切れの表示が優先
+    function flashBanner(text, kind = "error", ms = 4000) {
+      if (connection.offline) return;
+      drawConnBanner(text, kind);
+      clearTimeout(connection.recoveredTimer);
+      connection.recoveredTimer = setTimeout(() => { connection.recoveredTimer = 0; refreshConnBanner(); }, ms);
+    }
+    function noteServerOk() {
+      connection.failures = 0;
+      clearTimeout(connection.retryTimer);
+      connection.retryTimer = 0;
+      if (connection.offline) {
+        connection.offline = false;
+        drawConnBanner("再接続しました", "ok");
+        clearTimeout(connection.recoveredTimer);
+        connection.recoveredTimer = setTimeout(() => { connection.recoveredTimer = 0; refreshConnBanner(); }, 2500);
+        if (typeof window.voxResync === "function") window.voxResync();
+      }
+      refreshConnBanner();
+    }
+    function noteServerDown() {
+      connection.failures++;
+      if (connection.failures >= 2 && !connection.offline) {
+        connection.offline = true;
+        clearTimeout(connection.recoveredTimer);
+        connection.recoveredTimer = 0;
+        refreshConnBanner();
+      }
+      if (!connection.retryTimer) {
+        connection.retryTimer = setTimeout(() => { connection.retryTimer = 0; loadHealth(); }, 4000);
+      }
+    }
+    window.addEventListener("offline", () => { connection.failures = 1; noteServerDown(); });
+    window.addEventListener("online", () => loadHealth());
+
     async function loadHealth() {
       try {
-        const res = await fetch("/api/health");
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (!res.ok) throw new Error("health " + res.status);
         const data = await res.json();
+        connection.voicevox = data.voicevox !== false;
+        noteServerOk();
         const firstLoad = speakersList.length === 0;
         if (data.speakers && firstLoad) {
           speakersList = data.speakers;
@@ -1980,16 +2103,23 @@
           }
         }
         applySyncedState(data, firstLoad);
-      } catch (_) {}
+      } catch (_) {
+        noteServerDown();
+      }
     }
 
     async function syncState() {
       if (speakersList.length === 0) return;
       try {
         const res = await fetch("/api/state");
+        if (!res.ok) throw new Error("state " + res.status);
         const data = await res.json();
+        if (connection.offline) noteServerOk();
+        else connection.failures = 0;
         applySyncedState(data, false);
-      } catch (_) {}
+      } catch (_) {
+        noteServerDown();
+      }
     }
     loadHealth().then(() => {
       if (preferences.resume && !hfActive && !handsfreeBtn.disabled) {
@@ -2186,6 +2316,18 @@
       });
     }
 
+    // 日本語の文末（。！？」など）の後には空白を入れずにつなぐ
+    function joinReply(acc, text) {
+      const t = String(text || "").trim();
+      if (!acc) return t;
+      if (!t) return acc;
+      return /[\u3000-\u30ff\uff00-\uffef\u4e00-\u9fff]$/.test(acc) ? acc + t : acc + " " + t;
+    }
+
+    function tidyReply(text) {
+      return String(text || "").replace(/([。！？」』）])[ \t]+(?=\S)/g, "$1");
+    }
+
     function escHtml(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
@@ -2266,7 +2408,7 @@
         }
         const playCls = (playingBubbleIdx === idx) ? " is-playing" : "";
         return `<div class="chat-bubble ai${enterCls}${playCls}">` +
-          `<div>${escHtml(it.text)}</div>` +
+          `<div>${escHtml(tidyReply(it.text))}</div>` +
           `<div class="bubble-actions"><button type="button" class="bubble-action" data-play-idx="${idx}">再生</button><button type="button" class="bubble-action" data-copy-idx="${idx}">${COPY_ICON}コピー</button></div>` +
           `</div>`;
       }).join("");
@@ -2427,7 +2569,48 @@
       waveBars.forEach(b => b.style.height = "5px");
     }
 
+    // 読み込み中・空・エラーの表示をどの画面でも同じ形にする
+    function stateNote(kind, text, retry) {
+      const note = document.createElement("div");
+      note.className = "state-note " + kind;
+      note.setAttribute("role", kind === "error" ? "alert" : "status");
+      const label = document.createElement("span");
+      label.textContent = text;
+      note.append(label);
+      if (retry) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "再試行";
+        button.addEventListener("click", event => { event.stopPropagation(); retry(); });
+        note.append(button);
+      }
+      return note;
+    }
+    window.VoxState = { note: stateNote };
+
+    function showChatError(message) {
+      metaText.textContent = message;
+      const sheetOpen = document.getElementById("dialogueSheet")?.classList.contains("open");
+      if (document.body.classList.contains("echo") && !sheetOpen) flashBanner(message, "error");
+      renderChatFeed(null, false);
+      chatFeed.append(stateNote("error", message));
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    // 通信エラーを、画面に出せる短い日本語にそろえる
+    function friendlyError(err) {
+      if (!navigator.onLine) return "ネットワークにつながっていません";
+      if (err?.name === "TypeError") return "サーバーに届きませんでした";
+      return err?.message || "うまく処理できませんでした";
+    }
+
     async function consumeChatStream(res) {
+      if (!res.ok || !res.body) {
+        let detail = "";
+        try { const data = await res.json(); detail = data.detail || data.error || ""; } catch (_) {}
+        throw new Error(typeof detail === "string" && detail ? detail :
+          res.status >= 500 ? "サーバーで問題が起きました（" + res.status + "）" : "送信できませんでした（" + res.status + "）");
+      }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let lineBuf = "";
@@ -2445,6 +2628,7 @@
           if (ev.type === "empty") {
             if (prefs.handsfree && callState === "listening") return;
             metaText.textContent = "聞き取れませんでした";
+            if (document.body.classList.contains("echo")) flashBanner("聞き取れませんでした。もう一度どうぞ", "warn", 2500);
             setCallState("idle");
             return;
           } else if (ev.type === "woke") {
@@ -2455,7 +2639,7 @@
             return;
           } else if (ev.type === "error") {
             if (prefs.handsfree && callState === "listening") return;
-            metaText.textContent = "エラー: " + (ev.message || "音声処理に失敗しました");
+            showChatError(ev.message || "音声処理に失敗しました");
             setCallState("idle");
             return;
           } else if (ev.type === "stt") {
@@ -2468,10 +2652,10 @@
             metaText.textContent = ev.label || "確認中...";
             triggerPortraitMotion("anim-nod");
           } else if (ev.type === "text") {
-            replyAcc += (replyAcc ? " " : "") + ev.text;
+            replyAcc = joinReply(replyAcc, ev.text);
             renderChatFeed(replyAcc, false);
           } else if (ev.type === "audio") {
-            replyAcc += (replyAcc ? " " : "") + ev.text;
+            replyAcc = joinReply(replyAcc, ev.text);
             renderChatFeed(replyAcc, false);
             const audioBytes = Uint8Array.from(atob(ev.audio_base64), c => c.charCodeAt(0));
             lastReplyAudios.push(audioBytes);
@@ -2525,7 +2709,7 @@
         await consumeChatStream(res);
       } catch (err) {
         if (err.name === "AbortError") return;
-        if (!requireWake) metaText.textContent = "エラー: " + err.message;
+        if (!requireWake) showChatError(friendlyError(err));
         setCallState("idle");
       } finally {
         if (requireWake) wakeCheckBusy = false;
@@ -2852,7 +3036,7 @@
         await consumeChatStream(res);
       } catch (err) {
         if (err.name === "AbortError") return;
-        metaText.textContent = "エラー: " + err.message;
+        showChatError(friendlyError(err));
         setCallState("idle");
       }
     }
@@ -3221,10 +3405,6 @@
       if (e.target === alarmOverlay) dismissAlarmFromUi(e);
     });
 
-    nightToggle.addEventListener("click", () => {
-      prefs.night = !prefs.night;
-      applyNight();
-    });
 
     resetBtn.addEventListener("click", async () => {
       if (resetBtn.dataset.armed !== "1") {
@@ -3295,21 +3475,28 @@
       const dockAddTaskBtn = document.getElementById("dockAddTaskBtn");
 
       // 1. Light / Dark theme toggle
-      function applyStandbyTheme(light) {
-        document.body.classList.toggle("light-theme", light);
+      // ナイトモード中は「明るい背景」の設定を残したまま、表示だけ暗くする
+      function drawStandbyTheme() {
+        const light = prefs.standbyTheme === "light";
+        const shown = light && !prefs.night;
+        document.body.classList.toggle("light-theme", shown);
         document.getElementById("themeState").textContent = light ? "オン" : "オフ";
         document.getElementById("echoTheme").setAttribute("aria-pressed", String(light));
-        prefs.standbyTheme = light ? "light" : "dark";
         if (themeIcon) {
-          themeIcon.innerHTML = light
+          themeIcon.innerHTML = shown
             ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
             : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
         }
       }
-      applyStandbyTheme(prefs.standbyTheme === "light");
+      function applyStandbyTheme(light) {
+        prefs.standbyTheme = light ? "light" : "dark";
+        drawStandbyTheme();
+      }
+      window.voxDrawTheme = drawStandbyTheme;
+      drawStandbyTheme();
       document.getElementById("echoTheme").onclick = () => themeToggleBtn.click();
       themeToggleBtn?.addEventListener("click", () => {
-        applyStandbyTheme(!document.body.classList.contains("light-theme"));
+        applyStandbyTheme(prefs.standbyTheme !== "light");
       });
 
       // 2. Slide-over dialogue & text drawer
@@ -3609,7 +3796,7 @@
               <circle cx="100" cy="100" r="72" stroke="var(--muted)" stroke-width="5" pathLength="60" stroke-dasharray=".22 4.78"/>
               <circle class="dial-thumb" cx="100" cy="13" r="10" fill="var(--accent)" stroke="var(--panel)" stroke-width="3"/>
             </svg>
-            <div class="dial-value"><strong></strong><span>時間　 分</span></div>
+            <div class="dial-value"><strong></strong></div>
           </div>
           <div class="timer-options">
             <output class="timer-finish"></output>
@@ -3640,7 +3827,9 @@
         function chooseMinutes(value) {
           minutes = Math.max(1, Math.min(maxMinutes, value));
           const part = minutes % 60;
-          dial.querySelector("strong").textContent = padTime(Math.floor(minutes / 60)) + ":" + padTime(part);
+          const hours = Math.floor(minutes / 60);
+          dial.querySelector("strong").innerHTML = (hours ? `${hours}<small>時間</small>` : "") +
+            (part || !hours ? `${hours ? padTime(part) : part}<small>分</small>` : "");
           dial.setAttribute("aria-valuenow", minutes);
           dial.setAttribute("aria-valuetext", durationLabel(minutes));
           dial.querySelector(".dial-progress").setAttribute("stroke-dasharray", (part || 60) + " 60");
@@ -3910,13 +4099,14 @@
         timelineRail.innerHTML = "";
         requestAnimationFrame(updateScrollHint);
         if (taskSyncError) {
-          const status = document.createElement("div");
-          status.className = "setting-help";
-          status.setAttribute("role", "status");
-          status.textContent = taskSyncError;
-          timelineRail.append(status);
+          timelineRail.append(stateNote("error", taskSyncError, syncTasks));
+          if (!tasks.length) return;
+        } else if (!ready) {
+          timelineRail.append(stateNote("loading", "タスクを読み込んでいます…"));
+          return;
         }
         if (!tasks.length) {
+          timelineRail.append(stateNote("empty", "予定はありません"));
           const add = document.createElement("button");
           add.className = "pop-chip";
           add.textContent = "＋ タスクを追加";
@@ -3979,6 +4169,8 @@
           todoRingFill.style.strokeDashoffset = (RING_CIRC * (1 - ratio)).toFixed(1);
         }
       }
+      renderTimeline();
+      window.voxResync = syncTasks;
       renderTimeline();
       syncTasks();
       setInterval(syncTasks, 2000);

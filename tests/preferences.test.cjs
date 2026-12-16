@@ -33,3 +33,14 @@ test('編集を保存してもタスクと音量を変更しない',()=>{
   assert.deepEqual([next.side,next.mouth,...next.shortcuts,next.volume],['left',0,'acRing','lightRing',.35]);
   assert.equal(local.getItem('voxmate.standbyTasks'),'[]');
 });
+test('夜間の自動切り替えは分単位で保存し、範囲外は既定値に戻す',()=>{
+  const local=store();
+  const {prefs,custom}=create(23,local,store());
+  assert.deepEqual([prefs.nightAuto,prefs.nightStart,prefs.nightEnd],[false,1320,360]);
+  Object.assign(prefs,{nightAuto:true,nightStart:1290,nightEnd:420});
+  const next=create(23,local,store()).prefs;
+  assert.deepEqual([next.nightAuto,next.nightStart,next.nightEnd],[true,1290,420]);
+  assert.ok(!custom.includes('nightAuto'));
+  const broken=create(23,store({nightStart:'22:00',nightEnd:'2000'}),store()).prefs;
+  assert.deepEqual([broken.nightStart,broken.nightEnd],[1320,360]);
+});
