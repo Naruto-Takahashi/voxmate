@@ -442,8 +442,10 @@
     }
     .rig-character { position: relative; width: 100%; height: 100%; }
     .rig-character img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-    .rig-back-hair { transform-origin: 50% 15%; transform: translateX(var(--back-hair-x, 0px)) rotate(var(--back-hair-rot, 0deg)); will-change: transform; }
+    .rig-back-hair { transform-origin: 50% 15%; transform: translateX(var(--back-hair-x, 0px)) rotate(var(--back-hair-rot, 0deg)); -webkit-mask-image: linear-gradient(to bottom, #000 32%, transparent 40%); mask-image: linear-gradient(to bottom, #000 32%, transparent 40%); will-change: transform; }
+    .rig-back-hair-tips { transform-origin: 50% 34%; transform: translateX(var(--back-hair-tips-x, 0px)) rotate(var(--back-hair-tips-rot, 0deg)); -webkit-mask-image: linear-gradient(to bottom, transparent 32%, #000 40%); mask-image: linear-gradient(to bottom, transparent 32%, #000 40%); will-change: transform; }
     .rig-char-tsumugi .rig-back-hair { transform-origin: 65% 15%; }
+    .rig-char-tsumugi .rig-back-hair-tips { transform-origin: 65% 34%; }
     .rig-arm-left { transform-origin: 68% 27%; animation: rigArmLeft 4.6s ease-in-out infinite; }
     .rig-arm-right { transform-origin: 32% 27%; animation: rigArmRight 4.6s ease-in-out infinite; }
     .rig-char-tsumugi .rig-arm-left { transform-origin: 63% 31%; }
@@ -488,15 +490,25 @@
     .rig-char-whitecul .rig-brows,
     .rig-char-whitecul #rigExpr { z-index: 3; }
     .rig-manpu { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
-    .rig-sweat, .rig-sparkle { position: absolute; opacity: 0; transition: opacity 0.2s ease; }
+    .rig-sweat, .rig-sparkle, .rig-anger, .rig-gloom, .rig-shy-mark { position: absolute; opacity: 0; transition: opacity 0.2s ease; }
     .rig-sweat { left: 66%; top: 10%; width: 12%; height: 10%; }
     .rig-sparkle { left: 26%; top: 7%; width: 48%; height: 18%; }
+    .rig-anger { left: 63%; top: 7%; width: 10%; height: 9%; }
+    .rig-gloom { left: 20%; top: 8%; width: 14%; height: 16%; }
+    .rig-shy-mark { left: 67%; top: 12%; width: 11%; height: 9%; }
     .avatar-rig.manpu-sweat .rig-sweat { opacity: 1; animation: rigSweatDrop 1.2s ease-in-out infinite; }
     .avatar-rig.manpu-sparkle .rig-sparkle { opacity: 1; animation: rigSparklePulse 1.4s ease-in-out infinite; }
+    .avatar-rig.manpu-anger .rig-anger { opacity: 1; animation: rigAngerPulse 0.65s ease-in-out infinite; }
+    .avatar-rig.manpu-gloom .rig-gloom { opacity: 1; animation: rigGloomDrop 1.6s ease-in-out infinite; }
+    .avatar-rig.manpu-shy .rig-shy-mark { opacity: 1; animation: rigSparklePulse 1.6s ease-in-out infinite; }
+    .avatar-rig.rig-think-gaze .rig-pupils { animation: rigThinkPupils 3.4s ease-in-out infinite; }
+    @keyframes rigThinkPupils { 0%, 100% { transform: translate(1px, -2.5px); } 50% { transform: translate(-1.2px, -2.8px); } }
     @keyframes rigSweatDrop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
     @keyframes rigSparklePulse { 0%, 100% { transform: scale(.94); opacity: .78; } 50% { transform: scale(1.06); opacity: 1; } }
+    @keyframes rigAngerPulse { 0%, 100% { transform: scale(.92); } 50% { transform: scale(1.12); } }
+    @keyframes rigGloomDrop { 0%, 100% { transform: translateY(0); opacity: .82; } 50% { transform: translateY(3px); opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
-      .avatar-rig, .rig-arm-left, .rig-arm-right, .rig-head, .rig-pupils, .rig-sweat, .rig-sparkle { animation: none !important; }
+      .avatar-rig, .rig-arm-left, .rig-arm-right, .rig-head, .rig-pupils, .rig-sweat, .rig-sparkle, .rig-anger, .rig-gloom, .rig-shy-mark { animation: none !important; }
     }
 
     /* オーバーレイシート（設定＆履歴） */
@@ -1112,6 +1124,7 @@
         <div id="avatarRig" class="avatar-rig" hidden aria-hidden="true">
           <div class="rig-character">
             <img class="rig-back-hair" src="/static/rig/whitecul/back-hair.webp" alt="" />
+            <img class="rig-back-hair-tips" src="/static/rig/whitecul/back-hair.webp" alt="" />
             <img class="rig-body-original" src="/static/rig/whitecul/base-no-arms.webp" alt="" />
             <img class="rig-arm-left" src="/static/rig/whitecul/arm-left.webp" alt="" />
             <img class="rig-arm-right" src="/static/rig/whitecul/arm-right.webp" alt="" />
@@ -1137,6 +1150,15 @@
                   <path d="M18 20L21 12L24 20L32 23L24 26L21 34L18 26L10 23Z" fill="#ffe87a" stroke="#d89b1c" stroke-width="1.5"/>
                   <path d="M138 14L140 8L142 14L148 16L142 18L140 24L138 18L132 16Z" fill="#fff3a8" stroke="#d89b1c" stroke-width="1.3"/>
                   <path d="M142 48L144 43L146 48L151 50L146 52L144 57L142 52L137 50Z" fill="#ffe87a" stroke="#d89b1c" stroke-width="1.3"/>
+                </svg>
+                <svg class="rig-anger" viewBox="0 0 40 40" fill="none">
+                  <path d="M16 7c0 6-3 9-9 9M24 7c0 6 3 9 9 9M16 33c0-6-3-9-9-9M24 33c0-6 3-9 9-9" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>
+                <svg class="rig-gloom" viewBox="0 0 48 64" fill="none">
+                  <path d="M10 6v48M22 4v54M34 8v44" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" opacity=".88"/>
+                </svg>
+                <svg class="rig-shy-mark" viewBox="0 0 40 40" fill="none">
+                  <path d="M20 31s-9-5.8-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.2-9 12-9 12Z" fill="#fb7185" stroke="#e11d48" stroke-width="1.6"/>
                 </svg>
               </div>
             </div>
@@ -1349,6 +1371,7 @@
     const avatarRig = document.getElementById("avatarRig");
     const rigHead = avatarRig.querySelector(".rig-head");
     const rigBackHair = avatarRig.querySelector(".rig-back-hair");
+    const rigBackHairTips = avatarRig.querySelector(".rig-back-hair-tips");
     const rigFrontHair = avatarRig.querySelector(".rig-front-hair");
     const rigFrontHairMid = avatarRig.querySelector(".rig-front-hair-mid");
     const rigFrontHairTips = avatarRig.querySelector(".rig-front-hair-tips");
@@ -1387,6 +1410,7 @@
     let rigCurrentArmL = "";
     let rigCurrentArmR = "";
     let rigKeepMouthOnExpr = false;
+    let rigVoiceEnergy = 0;
     const portraitFallback = document.getElementById("portraitFallback");
     const speakerNameEl = document.getElementById("speakerName");
     const speakerStyleEl = document.getElementById("speakerStyle");
@@ -1557,6 +1581,8 @@
       rigFrontHairTips.style.setProperty("--hair-tip-x", "0px");
       rigBackHair.style.setProperty("--back-hair-rot", "0deg");
       rigBackHair.style.setProperty("--back-hair-x", "0px");
+      rigBackHairTips.style.setProperty("--back-hair-tips-rot", "0deg");
+      rigBackHairTips.style.setProperty("--back-hair-tips-x", "0px");
     }
 
     function updateRigHair(now) {
@@ -1572,14 +1598,19 @@
       const head = Math.atan2(m.b, m.a) * 180 / Math.PI;
       if (!dt) rigLaggedHead = head;
       else rigLaggedHead += (head - rigLaggedHead) * (1 - Math.exp(-dt / 0.22));
-      const lag = Math.max(-0.85, Math.min(0.85, (rigLaggedHead - head) * 0.58));
+      rigVoiceEnergy *= dt ? Math.exp(-dt / 0.14) : 1;
+      const vSway = Math.sin(now / 180) * Math.min(0.35, rigVoiceEnergy * 1.4);
+      const lag = Math.max(-0.95, Math.min(0.95, (rigLaggedHead - head) * 0.58 + vSway * 0.4));
       rigFrontHair.style.setProperty("--hair-lag-top", `${(lag * 0.18).toFixed(4)}deg`);
       rigFrontHairMid.style.setProperty("--hair-lag-mid", `${(lag * 0.52).toFixed(4)}deg`);
       rigFrontHairTips.style.setProperty("--hair-lag-tips", `${lag.toFixed(4)}deg`);
       rigFrontHairTips.style.setProperty("--hair-tip-x", `${(lag * -1.2).toFixed(2)}px`);
       const sway = Math.sin(now / 1200) * 0.5;
+      const tipsSway = Math.sin(now / 1200 - 0.85) * 0.85 + vSway;
       rigBackHair.style.setProperty("--back-hair-rot", `${(-head * 0.45 + sway).toFixed(4)}deg`);
       rigBackHair.style.setProperty("--back-hair-x", `${(-head * 0.5).toFixed(2)}px`);
+      rigBackHairTips.style.setProperty("--back-hair-tips-rot", `${(-head * 0.72 + tipsSway).toFixed(4)}deg`);
+      rigBackHairTips.style.setProperty("--back-hair-tips-x", `${(-head * 0.85 + lag * -1.4).toFixed(2)}px`);
       rigHairRaf = requestAnimationFrame(updateRigHair);
     }
 
@@ -1600,8 +1631,12 @@
 
     function applyRigExpression(expr) {
       const base = expr.replace(/_c$/, "");
-      avatarRig.classList.toggle("manpu-sweat", base === "troubled" || base === "pale");
+      avatarRig.classList.toggle("manpu-sweat", base === "troubled");
       avatarRig.classList.toggle("manpu-sparkle", base === "happy");
+      avatarRig.classList.toggle("manpu-anger", base === "angry");
+      avatarRig.classList.toggle("manpu-gloom", base === "pale" || base === "sad");
+      avatarRig.classList.toggle("manpu-shy", base === "shy");
+      avatarRig.classList.toggle("rig-think-gaze", base === "think");
       if (expr === "idle") {
         avatarRig.classList.remove("blinking", "expression-hold");
         rigExpr.hidden = true;
@@ -1622,6 +1657,13 @@
         rigExpr.hidden = true;
         setRigMouth(expr === "speak" ? "a" : expr.slice(6));
         setRigArms("speak");
+        return;
+      }
+      if (activeRigCfg?.separatedExpr && base === "think") {
+        avatarRig.classList.remove("blinking", "expression-hold");
+        rigExpr.hidden = true;
+        setRigArms("think");
+        setRigMouth("", "expr-mouth-think");
         return;
       }
       avatarRig.classList.remove("blinking");
@@ -1805,7 +1847,8 @@
         avatarRig.style.setProperty("--rig-eye-mask", `url(${activeRigDir}/eye-whites.webp)`);
         avatarRig.style.setProperty("--rig-mouth-a-origin", rigCfg.mouthAOrigin);
         avatarRig.style.setProperty("--rig-mouth-a-scale", rigCfg.mouthAScale);
-        avatarRig.querySelector(".rig-back-hair").src = `${activeRigDir}/back-hair.webp`;
+        rigBackHair.src = `${activeRigDir}/back-hair.webp`;
+        rigBackHairTips.src = `${activeRigDir}/back-hair.webp`;
         avatarRig.querySelector(".rig-body-original").src = `${activeRigDir}/base-no-arms.webp`;
         rigCurrentArmL = "arm-left";
         rigCurrentArmR = "arm-right";
@@ -2875,6 +2918,7 @@
           rms = currentRmsEnv[idx] || 0;
         }
         const now = performance.now();
+        rigVoiceEnergy = Math.max(rigVoiceEnergy, rms);
         const policy = currentSentenceExpr === "speak" ? "flap" : mouthPolicy(currentSentenceExpr);
         if (policy !== "flap") {
           const elapsedMs = (!isIOS && audioCtx)
