@@ -593,14 +593,15 @@ body:not(.preview-frame) .right-pane {
   width: min(96%, 410px);
   z-index: 41;
   background: var(--panel);
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(22px) saturate(180%);
   border-left: 1px solid var(--border);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08), -16px 0 42px rgba(0, 0, 0, 0.36);
   padding: 16px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 8px;
   transform: translateX(102%);
-  transition: transform 0.22s ease, visibility 0s linear 0.22s;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.26s;
 }
 
 .dialogue-sheet.open {
@@ -1135,24 +1136,33 @@ body.echo .layout {
 .settings-nav { display: none; }
 .settings-page { display: contents; }
 .echo #settingsSheet {
-  inset: 4% 5%; width: auto; max-width: none; border: 0; padding: 12px 22px 18px;
-  background: var(--panel); border-radius: 24px; overflow: hidden;
-  display: grid; grid-template-columns: 32% minmax(0,1fr); grid-template-rows: 46px minmax(0,1fr);
-  gap: 12px 20px; transform: translateY(10px); opacity: 0;
-  transition: opacity .16s, transform .22s;
+  top: 4%; right: 4%; bottom: 4%; left: 4%; width: auto; max-width: none; box-sizing: border-box;
+  border: 1px solid var(--border); padding: 14px 20px 18px;
+  background: var(--panel); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 48px rgba(0, 0, 0, 0.42);
+  border-radius: 24px; overflow: hidden;
+  display: grid; grid-template-columns: 30% minmax(0,1fr); grid-template-rows: 46px minmax(0,1fr);
+  gap: 12px 18px; transform: translateY(10px) scale(0.985); opacity: 0;
+  transition: opacity .18s ease-out, transform .24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .echo #settingsSheet.open { transform: none; opacity: 1; }
-.echo #settingsSheet .sheet-head { grid-column: 1/-1; font-size: 23px; }
+.echo #settingsSheet .sheet-head { grid-column: 1/-1; font-size: 22px; letter-spacing: -0.02em; }
 .echo #closeSettingsBtn { height: 44px; width: 44px; }
 .echo .settings-nav { display: flex; flex-direction: column; padding-right: 14px; gap: 4px; border-right: 1px solid var(--border); overflow-y: auto; }
 .echo .settings-nav button {
-  background: none; border: none; cursor: pointer; font: inherit; font-size: 17px; color: var(--muted);
-  display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 13px; min-height: 48px; flex: 1;
+  background: none; border: 1px solid transparent; cursor: pointer; font: inherit; font-size: 16px; color: var(--muted);
+  display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 13px; min-height: 46px; flex: 1;
+  touch-action: manipulation; transition: background 0.14s ease, color 0.14s ease, transform 0.08s ease-out;
 }
-.echo .settings-nav button[aria-pressed=true] { color: var(--accent); background: var(--surface); font-weight: 650; }
-.settings-nav svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.echo .settings-nav button:active { transform: scale(0.97); }
+.echo .settings-nav button[aria-pressed=true] {
+  color: var(--accent); background: var(--surface); border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); font-weight: 650;
+}
+.settings-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .echo .settings-page { display: none; }
-.echo .settings-page.current { display: flex; flex-direction: column; min-height: 0; gap: 10px; overflow: auto; overscroll-behavior: contain; padding: 0 4px; }
+.echo .settings-page.current { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 10px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 4px; }
+.echo .voice-now { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .echo .settings-page .row-btn, .timer-options label {
   display: flex; justify-content: space-between; align-items: center; min-height: 48px;
   font-size: 18px; color: var(--ink); font-weight: 600; border: 0; background: transparent; padding: 0;
@@ -1172,8 +1182,9 @@ body.echo .layout {
 .echo select option { background: var(--panel); color: var(--ink); }
 .echo #resetBtn, .echo #resetBtn span { color: #ff908b; font-size: 16px; }
 .echo.light-theme #resetBtn span { color: #b63734; }
-.echo .char-card { padding: 6px; gap: 8px; min-height: 66px; background: transparent; }
-.echo .char-card.selected { background: var(--surface); }
+.echo .char-card { padding: 6px; gap: 8px; min-height: 66px; background: transparent; touch-action: manipulation; transition: transform 0.08s ease-out, background 0.14s ease, border-color 0.14s ease; }
+.echo .char-card:active { transform: scale(0.97); }
+.echo .char-card.selected { background: var(--surface); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
 .echo .char-card img { width: 48px; height: 48px; }
 .echo .char-card-name { font-size: 15px; }
 .echo .char-card-style { font-size: 13px; }
@@ -1244,7 +1255,7 @@ body.echo .layout {
 .echo .settings-page[data-section="audio"] { gap: 12px; }
 .echo .settings-page[data-section="audio"] .setting-block { gap: 1px; }
 .echo .settings-page[data-section="audio"] .setting-block:last-child i.filled:not(.current) { background: var(--ring-1); }
-.echo #settingsSheet { backdrop-filter: blur(16px); }
+.echo #settingsSheet { backdrop-filter: blur(24px) saturate(180%); }
 .echo #handsfreeState, .echo #nightState, .echo #themeState { font-size: 15px; }
 .echo .row-btn[aria-pressed] span:last-child { display: flex; align-items: center; gap: 10px; }
 .echo .row-btn[aria-pressed] span:last-child::after {
@@ -1337,3 +1348,56 @@ body.echo.light-theme { --dock-tile: #ffffffc7; }
 .echo #echoMore, body.echo .ring-btn, body.echo .dot-app { background: var(--dock-tile); }
 .echo #timerRing[aria-pressed="true"] { background: linear-gradient(#ff9f0a20, #ff9f0a20), var(--dock-tile); }
 body.echo.night:not(.light-theme) { --dock-tile: #0f1f35e6; }
+
+/* ---- Apple Design: 押し心地・Toast・アクセシビリティ ---- */
+.dot-app, .ring-btn, .ghost-btn, .tool-btn, .row-btn, .pill-btn, .sheet-close, .bubble-action, .menu-row {
+  touch-action: manipulation;
+}
+.pill-btn:active, .row-btn:active, .sheet-close:active, .bubble-action:active {
+  transform: scale(0.95);
+  transition: transform 0.08s ease-out;
+}
+.ui-toast {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 95;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 28px rgba(0, 0, 0, 0.34);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ui-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+body.light-theme .ui-toast {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 26px rgba(15, 23, 42, 0.12);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sheet, .dialogue-sheet, .action-popover, .speech-sheet, .echo #settingsSheet, .ui-toast {
+    backdrop-filter: none !important;
+    background: #101c30 !important;
+  }
+  body.light-theme .sheet, body.light-theme .dialogue-sheet, body.light-theme .action-popover,
+  body.light-theme .speech-sheet, body.light-theme .echo #settingsSheet, body.light-theme .ui-toast {
+    background: #ffffff !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .dialogue-sheet, .echo #settingsSheet, .ui-toast, .action-popover {
+    transition: opacity 0.18s ease !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}

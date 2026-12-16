@@ -973,6 +973,7 @@
 <body>
   <div class="device-shell">
     <div id="connBanner" class="conn-banner" role="status" aria-live="polite" hidden></div>
+    <div id="uiToast" class="ui-toast" role="status" aria-live="polite" hidden></div>
     <div class="stage-bg">
       <svg class="echo-sky" viewBox="0 0 788 394" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -2842,6 +2843,7 @@
             await navigator.clipboard.writeText(txt);
             btn.classList.add("copied");
             btn.innerHTML = CHECK_ICON + "コピー済み";
+            showToast("クリップボードにコピーしました");
             setTimeout(() => {
               btn.classList.remove("copied");
               btn.innerHTML = COPY_ICON + "コピー";
@@ -3755,6 +3757,21 @@
     showSettingsPage("actor");
     const settingsBtn = document.getElementById("settingsBtn");
     const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    let uiToastTimer = 0;
+    function showToast(message) {
+      const el = document.getElementById("uiToast");
+      if (!el || !message) return;
+      clearTimeout(uiToastTimer);
+      el.textContent = message;
+      el.hidden = false;
+      void el.offsetWidth;
+      el.classList.add("show");
+      uiToastTimer = setTimeout(() => {
+        el.classList.remove("show");
+        uiToastTimer = setTimeout(() => { el.hidden = true; }, 240);
+      }, 2100);
+    }
+
     function closeSheets() {
       if (!settingsSheet.classList.contains("open")) return;
       settingsSheet.classList.remove("open");
@@ -3764,12 +3781,15 @@
       settingsBtn.focus({ preventScroll: true });
     }
     settingsBtn.addEventListener("click", () => {
+      window.voxCloseDialogue?.();
+      window.voxClosePopover?.();
       settingsSheet.inert = false;
       settingsSheet.classList.add("open");
       backdrop.classList.add("open");
       settingsBtn.setAttribute("aria-expanded", "true");
       closeSettingsBtn.focus({ preventScroll: true });
     });
+    window.voxCloseSheets = closeSheets;
     closeSettingsBtn.addEventListener("click", closeSheets);
     backdrop.addEventListener("click", closeSheets);
 
@@ -3931,6 +3951,8 @@
       // 2. Slide-over dialogue & text drawer
       function openDialogue() {
         if (!dialogueSheet) return;
+        window.voxCloseSheets?.();
+        window.voxClosePopover?.();
         dialogueSheet.inert = false;
         dialogueSheet.classList.add("open");
         dialogueSheet.setAttribute("aria-hidden", "false");
@@ -3943,6 +3965,7 @@
         dialogueSheet.setAttribute("aria-hidden", "true");
         dialogueSheet.inert = true;
       }
+      window.voxCloseDialogue = closeDialogue;
       historyOpenBtn?.addEventListener("click", openDialogue);
       dockChatBtn?.addEventListener("click", () => {
         openDialogue();
@@ -4129,12 +4152,16 @@
           returnFocus?.focus({preventScroll: true});
         }
       }
+      window.voxClosePopover = closePopover;
       function openPopover(key, titleText, buildBody) {
         if (!actionPopover) return;
         if (!actionPopover.hidden && activePopoverKey === key) {
           closePopover();
           return;
         }
+        window.voxCloseSheets?.();
+        window.voxCloseDialogue?.();
+        backdrop?.classList.remove("open");
         activePopoverKey = key;
         actionPopover.innerHTML = "";
         const head = document.createElement("div");
